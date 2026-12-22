@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOD Portal | Time Tabulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            border-radius: 24px;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header h1 span {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .notification-icon:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .notification-icon i {
+            color: white;
+            font-size: 18px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .profile-container {
+            position: relative;
+        }
+
+        .profile-icon {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.1);
+            padding: 6px 16px 6px 10px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-icon:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .profile-info {
+            text-align: left;
+        }
+
+        .profile-name {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile-role {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 60px;
+            width: 320px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            z-index: 200;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .dropdown-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 auto 12px;
+            color: #0f172a;
+        }
+
+        .dropdown-name {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .dropdown-email {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .dropdown-role {
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #1e293b;
+        }
+
+        .dropdown-item:hover {
+            background: #f1f5f9;
+        }
+
+        .dropdown-item i {
+            width: 24px;
+            color: #f59e0b;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 8px 0;
+        }
+
+        .logout-item {
+            color: #ef4444;
+        }
+
+        .logout-item i {
+            color: #ef4444;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            width: 380px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: none;
+            z-index: 1000;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .notification-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+        }
+
+        .notification-header h4 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .mark-read-btn {
+            cursor: pointer;
+            color: #facc15;
+        }
+
+        .delete-all-btn {
+            cursor: pointer;
+            color: #ef4444;
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .notification-item.unread {
+            background: #fef3c7;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+            padding-right: 40px;
+        }
+
+        .notification-message {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+            padding-right: 40px;
+        }
+
+        .notification-time {
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        .delete-notif-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+            border-radius: 50%;
+        }
+
+        .delete-notif-btn:hover {
+            background: #fee2e2;
+        }
+
+        .empty-notification {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .navbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn.active {
+            background: #facc15;
+            color: #0f172a;
+        }
+
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #f0f2f5;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            padding: 1.2rem;
+            border-radius: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #dc2626, #ea580c);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .stat-card.info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .stat-card.primary {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .stat-click-hint {
+            font-size: 0.6rem;
+            opacity: 0.7;
+            margin-top: 8px;
+            display: block;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #e9edf2;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            font-weight: 700;
+        }
+
+        .btn-approve, .btn-reject, .btn-reapprove, .btn-delete-rejected, .btn-reject-approved {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0 3px;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .btn-approve {
+            background: #10b981;
+            color: white;
+        }
+        .btn-approve:hover {
+            background: #059669;
+            transform: scale(0.98);
+        }
+
+        .btn-reject {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-reject:hover {
+            background: #dc2626;
+            transform: scale(0.98);
+        }
+
+        .btn-reapprove {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-reapprove:hover {
+            background: #2563eb;
+            transform: scale(0.98);
+        }
+
+        .btn-delete-rejected {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-delete-rejected:hover {
+            background: #4b5563;
+            transform: scale(0.98);
+        }
+
+        .btn-reject-approved {
+            background: #f59e0b;
+            color: white;
+        }
+        .btn-reject-approved:hover {
+            background: #d97706;
+            transform: scale(0.98);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.02);
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .status-approved {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .status-rejected {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .status-hr {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+        .status-director {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .inner-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .inner-tab {
+            background: none;
+            border: none;
+            padding: 10px 24px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+        }
+
+        .inner-tab:hover {
+            color: #0f172a;
+        }
+
+        .inner-tab.active {
+            color: #0f172a;
+            background: #f1f5f9;
+            border-bottom: 3px solid #f59e0b;
+        }
+
+        .tab-badge {
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+
+        .tab-badge.approved {
+            background: #10b981;
+            color: white;
+        }
+        .tab-badge.rejected {
+            background: #ef4444;
+            color: white;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f172a;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: #facc15;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
+        }
+
+        .filter-group select:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .view-btn {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            color: #0f172a;
+        }
+
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(250, 204, 21, 0.3);
+        }
+
+        .timetable-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .timetable-wrapper {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 1000px;
+        }
+
+        .timetable th, .timetable td {
+            border: 1px solid #e2e8f0;
+            padding: 12px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .timetable th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 13px;
+        }
+
+        .day-col {
+            background: #f1f5f9;
+            font-weight: 700;
+            width: 70px;
+        }
+
+        .bg-oopj { background: #FFF2CC; }
+        .bg-tafl { background: #FCE4D6; }
+        .bg-os { background: #CCEEFF; }
+        .bg-say { background: #B6D7A8; }
+        .bg-uhvp, .bg-uhvpe { background: #F4CCCC; }
+        .bg-cys { background: #D9EAD3; }
+        .bg-dsj { background: #FFFFFF; }
+        .bg-maths { background: #E2E3E5; }
+        .bg-lunch { background: #FFEBCC; font-weight: 600; }
+        .bg-apt { background: #C9E4DE; }
+        .bg-ese { background: #E2E3E5; }
+        .bg-csw { background: #D4E6F1; }
+        .bg-wdj { background: #FDEBD0; }
+        .bg-sos { background: #D5F5E3; }
+        .bg-project { background: #E8DAEF; }
+
+        .timetable-info {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        .quick-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+        }
+
+        .quick-stat-item {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 15px 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .quick-stat-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .quick-stat-item .qs-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .quick-stat-item .qs-number {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .quick-stat-item .qs-label {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quick-stat-item.pending .qs-number {
+            color: #dc2626;
+        }
+        .quick-stat-item.approved .qs-number {
+            color: #10b981;
+        }
+        .quick-stat-item.rejected .qs-number {
+            color: #6b7280;
+        }
+        .quick-stat-item.total .qs-number {
+            color: #8b5cf6;
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            z-index: 1100;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+        }
+
+        .toast-message.error {
+            background: #ef4444;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        .tracking-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .tracking-content {
+            background: white;
+            border-radius: 28px;
+            width: 550px;
+            max-width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .tracking-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+        }
+
+        .tracking-body {
+            padding: 24px;
+        }
+
+        .tracking-footer {
+            padding: 16px 24px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid #eef2ff;
+            position: sticky;
+            bottom: 0;
+            background: white;
+        }
+
+        .stage-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .stage-timeline::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 40px;
+            right: 40px;
+            height: 3px;
+            background: #e2e8f0;
+            z-index: 0;
+        }
+
+        .stage {
+            text-align: center;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-circle {
+            width: 50px;
+            height: 50px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .stage.completed .stage-circle {
+            background: #10b981;
+            color: white;
+        }
+
+        .stage.active .stage-circle {
+            background: #f59e0b;
+            color: white;
+            box-shadow: 0 0 0 4px #fef3c7;
+        }
+
+        .stage-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stage-status {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            color: #0f172a;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #facc15;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            color: #0f172a;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.2rem;
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+
+        .quick-stats-wrapper {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .date-range-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .date-range-filter .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .date-range-filter .filter-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .date-range-filter .filter-group input,
+        .date-range-filter .filter-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #0f172a;
+            cursor: pointer;
+        }
+
+        .date-range-filter .filter-group input:focus,
+        .date-range-filter .filter-group select:focus {
+            outline: none;
+            border-color: #facc15;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
+        }
+
+        .date-range-filter .apply-btn {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #0f172a;
+            transition: all 0.2s;
+        }
+
+        .date-range-filter .apply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(250, 204, 21, 0.3);
+        }
+
+        .range-label {
+            font-size: 12px;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                justify-content: center;
+            }
+            .stats-grid {
+                gap: 0.8rem;
+            }
+            .stat-number {
+                font-size: 1.3rem;
+            }
+            .header h1 {
+                font-size: 18px;
+            }
+            .profile-info {
+                display: none;
+            }
+            .notification-dropdown {
+                width: 320px;
+                right: -50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>Time Tabulator</h1>
+        <div class="header-right">
+            <div class="notification-icon" id="notificationBell">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">0</span>
+            </div>
+            <div class="profile-container">
+                <div class="profile-icon" onclick="toggleProfileDropdown()">
+                    <div class="avatar" id="avatarInitials">HD</div>
+                    <div class="profile-info">
+                        <div class="profile-name" id="profileNameDisplay">Dr. M.I.H Ansari</div>
+                        <div class="profile-role">HOD</div>
+                    </div>
+                </div>
+                <div id="profileDropdown" class="profile-dropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-avatar" id="dropdownAvatar">HD</div>
+                        <div class="dropdown-name" id="dropdownName">Dr. M.I.H Ansari</div>
+                        <div class="dropdown-email">hod@mitmeerut.ac.in</div>
+                        <div class="dropdown-role">HOD</div>
+                    </div>
+                    <div class="dropdown-item" onclick="openEditProfileModal()"><i class="fas fa-user-edit"></i> Edit Profile</div>
+                    <div class="dropdown-item" onclick="openChangePasswordModal()"><i class="fas fa-key"></i> Change Password</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item logout-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Dropdown -->
+    <div class="notification-dropdown" id="notificationDropdown">
+        <div class="notification-header">
+            <h4><i class="fas fa-bell"></i> Notifications</h4>
+            <div class="notification-actions">
+                <span class="mark-read-btn" onclick="markAllRead()">Mark all read</span>
+                <span class="delete-all-btn" onclick="deleteAllNotifications()">Delete all</span>
+            </div>
+        </div>
+        <div class="notification-list" id="notificationList"></div>
+    </div>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <button class="nav-btn active" data-section="dashboard"> Dashboard</button>
+        <button class="nav-btn" data-section="timetable"> Timetable</button>
+        <button class="nav-btn" data-section="leave"> Leave Management</button>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="section-content active">
+        <div class="stats-grid">
+            <div class="stat-card warning" onclick="goToPendingLeaves()">
+                <div class="stat-number" id="statPending">0</div>
+                <div class="stat-label">Pending Leaves</div>
+                <span class="stat-click-hint"> Click to view pending</span>
+            </div>
+            <div class="stat-card success" onclick="goToApprovedLeaves()">
+                <div class="stat-number" id="statApproved">0</div>
+                <div class="stat-label">Approved Leaves</div>
+                <span class="stat-click-hint"> Click to view approved</span>
+            </div>
+            <div class="stat-card info" onclick="goToRejectedLeaves()">
+                <div class="stat-number" id="statRejected">0</div>
+                <div class="stat-label">Rejected Leaves</div>
+                <span class="stat-click-hint"> Click to view rejected</span>
+            </div>
+            <div class="stat-card primary" onclick="showAllLeaveHistory()">
+                <div class="stat-number" id="statTotalRequests">0</div>
+                <div class="stat-label">Total Requests</div>
+                <span class="stat-click-hint"> Click to view all</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-clock"></i> Recent Leave Requests</div>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Teacher</th><th>Dept</th><th>Dates</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="dashboardPendingBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-history"></i> All Leave History</div>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Teacher</th><th>Dept</th><th>Dates</th><th>Reason</th><th>Status</th><th>Approved/Rejected By</th></tr></thead>
+                    <tbody id="allLeaveHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Stats Section with Date Range Filter -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"> Quick Stats</div>
+            </div>
+            <div class="quick-stats-wrapper">
+                <div class="date-range-filter">
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar-alt"></i> From Date</label>
+                        <input type="date" id="fromDate">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar-alt"></i> To Date</label>
+                        <input type="date" id="toDate">
+                    </div>
+                    <div class="filter-group" style="min-width: 120px;">
+                        <label><i class="fas fa-clock"></i> Quick Select</label>
+                        <select id="quickDateRange" onchange="applyQuickRange()">
+                            <option value="">-- Custom --</option>
+                            <option value="today">Today</option>
+                            <option value="week">Last 7 Days</option>
+                            <option value="month">Last 30 Days</option>
+                            <option value="quarter">Last 3 Months</option>
+                            <option value="year">Last 1 Year</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+                    <button class="apply-btn" onclick="applyDateRange()">
+                        <i class="fas fa-sync-alt"></i> Apply Filter
+                    </button>
+                </div>
+                
+                <div class="range-label" id="rangeLabel">Showing: All Time</div>
+                
+                <div class="quick-stats-grid">
+                    <div class="quick-stat-item pending">
+                        <div class="qs-icon"></div>
+                        <div class="qs-number" id="qsPending">0</div>
+                        <div class="qs-label">Pending</div>
+                    </div>
+                    <div class="quick-stat-item approved">
+                        <div class="qs-icon"></div>
+                        <div class="qs-number" id="qsApproved">0</div>
+                        <div class="qs-label">Approved</div>
+                    </div>
+                    <div class="quick-stat-item rejected">
+                        <div class="qs-icon"></div>
+                        <div class="qs-number" id="qsRejected">0</div>
+                        <div class="qs-label">Rejected</div>
+                    </div>
+                    <div class="quick-stat-item total">
+                        <div class="qs-icon"></div>
+                        <div class="qs-number" id="qsTotal">0</div>
+                        <div class="qs-label">Total</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timetable Section -->
+    <div id="timetable-section" class="section-content">
+        <div class="filter-section">
+            <div class="filter-group">
+                <label><i class="fas fa-building"></i> Department</label>
+                <select id="deptSelect">
+                    <option value="">-- Select Department --</option>
+                    <option value="CSE" selected>CSE</option>
+                    <option value="DS">DS</option>
+                    <option value="AIML">AI&ML</option>
+                    <option value="ECE">ECE</option>
+                    <option value="ME">ME</option>
+                    <option value="CE">CE</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-calendar"></i> Year</label>
+                <select id="yearSelectTT"><option value="">-- Select Year --</option></select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-layer-group"></i> Semester</label>
+                <select id="semesterSelectTT"><option value="">-- Select Semester --</option></select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-users"></i> Section</label>
+                <select id="sectionSelectTT"><option value="">-- Select Section --</option></select>
+            </div>
+            <button class="view-btn" onclick="loadTimetable()">
+                <i class="fas fa-eye"></i> Show Timetable
+            </button>
+        </div>
+
+        <div class="timetable-card">
+            <div class="card-header">
+                <h3 style="font-size: 18px;"><i class="fas fa-calendar-week"></i> Weekly Timetable</h3>
+                <p class="timetable-info" id="timetableInfo">Select Department, Year, Semester and Section to view timetable</p>
+            </div>
+            <div class="timetable-wrapper" id="timetableWrapper">
+                <div class="empty-state"><i class="fas fa-calendar-alt fa-3x" style="margin-bottom: 15px; color: #cbd5e1;"></i><p>No timetable selected yet</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Section -->
+    <div id="leave-section" class="section-content">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"> All Leave Requests</div>
+            </div>
+            <div class="inner-tabs">
+                <button class="inner-tab active" data-leave-tab="pending"> Pending <span class="tab-badge" id="pendingCountBadge">0</span></button>
+                <button class="inner-tab" data-leave-tab="approved"> Approved <span class="tab-badge approved" id="approvedCountBadge">0</span></button>
+                <button class="inner-tab" data-leave-tab="rejected"> Rejected <span class="tab-badge rejected" id="rejectedCountBadge">0</span></button>
+                <button class="inner-tab" data-leave-tab="all"> All <span class="tab-badge" id="allCountBadge">0</span></button>
+            </div>
+            <div id="leavePendingContainer">
+                <div class="table-wrapper"><table class="data-table"><thead><tr><th>Teacher</th><th>Dept</th><th>Subject</th><th>Dates</th><th>Reason</th><th>Arranged With</th><th>Stage</th><th>Action</th></tr></thead><tbody id="leavePendingBody"></tbody></table></div>
+            </div>
+            <div id="leaveApprovedContainer" style="display:none;">
+                <div class="table-wrapper"><table class="data-table"><thead><tr><th>Teacher</th><th>Dept</th><th>Subject</th><th>Dates</th><th>Reason</th><th>Approved By</th><th>Approved On</th><th>Actions</th></tr></thead><tbody id="leaveApprovedBody"></tbody></table></div>
+            </div>
+            <div id="leaveRejectedContainer" style="display:none;">
+                <div class="table-wrapper"><table class="data-table"><thead><tr><th>Teacher</th><th>Dept</th><th>Subject</th><th>Dates</th><th>Reason</th><th>Reject Reason</th><th>Rejected On</th><th>Actions</th></tr></thead><tbody id="leaveRejectedBody"></tbody></table></div>
+            </div>
+            <div id="leaveAllContainer" style="display:none;">
+                <div class="table-wrapper"><table class="data-table"><thead><tr><th>Teacher</th><th>Dept</th><th>Subject</th><th>Dates</th><th>Reason</th><th>Status</th><th>Approved/Rejected By</th></tr></thead><tbody id="leaveAllBody"></tbody></table></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+            <span class="close-modal" onclick="closeEditProfileModal()">&times;</span>
+        </div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="editName" value="Dr. Jaiba Isharat"></div>
+        <div class="form-group"><label>Designation</label><input type="text" id="editDesignation" value="HOD"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="editEmail" value="hod@mitmeerut.ac.in"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="editPhone" value="+91 98765 43210"></div>
+        <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-key"></i> Change Password</h3>
+            <span class="close-modal" onclick="closeChangePasswordModal()">&times;</span>
+        </div>
+        <div class="form-group"><label>Current Password</label><input type="password" id="currentPassword" placeholder="Enter current password"></div>
+        <div class="form-group"><label>New Password</label><input type="password" id="newPassword" placeholder="Enter new password"></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" id="confirmPassword" placeholder="Confirm new password"></div>
+        <button class="btn-primary" onclick="changePassword()">Update Password</button>
+    </div>
+</div>
+
+<!-- Tracking Modal -->
+<div id="trackingModal" class="modal">
+    <div class="modal-content" style="max-width: 550px;">
+        <div id="trackingBody"></div>
+    </div>
+</div>
+
+<footer class="footer"><p> 2026 Time Tabulator | HOD Portal</p></footer>
+
+<script>
+    // ========== FACULTY DATA ==========
+    let facultyList = [
+        { id: 1, name: "Dr. A. Sharma", dept: "CSE", designation: "Professor & HOD", teaches: { years: ["1st", "2nd", "3rd", "4th"], sections: ["A", "B", "C", "D"] }, subjects: ["OOPJ", "DSJ", "OS"], contact: "9876543210", email: "a.sharma@mit.edu" },
+        { id: 2, name: "Prof. B. Verma", dept: "CSE", designation: "Associate Professor", teaches: { years: ["1st"], sections: ["A", "B"] }, subjects: ["TAFL", "Maths"], contact: "9876543211", email: "b.verma@mit.edu" },
+        { id: 3, name: "Ms. C. Das", dept: "CSE", designation: "Assistant Professor", teaches: { years: ["2nd"], sections: ["C"] }, subjects: ["Physics"], contact: "9876543212", email: "c.das@mit.edu" },
+        { id: 4, name: "Dr. S. Gupta", dept: "CSE", designation: "Professor", teaches: { years: ["3rd", "4th"], sections: ["A", "B"] }, subjects: ["AI", "ML", "DL"], contact: "9876543213", email: "s.gupta@mit.edu" },
+        { id: 5, name: "Prof. R. Kumar", dept: "ECE", designation: "Professor", teaches: { years: ["1st", "2nd"], sections: ["A", "B", "C"] }, subjects: ["Electronics", "Circuits"], contact: "9876543214", email: "r.kumar@mit.edu" },
+        { id: 6, name: "Dr. P. Singh", dept: "ME", designation: "Associate Professor", teaches: { years: ["3rd", "4th"], sections: ["A"] }, subjects: ["Thermodynamics", "Mechanics"], contact: "9876543215", email: "p.singh@mit.edu" }
+    ];
+
+    // ========== LEAVE DATA ==========
+    let pendingLeaves = [
+        { id: 1, teacher: "Dr. A. Sharma", dept: "CSE", subject: "OOPJ", fromDate: "2025-04-15", toDate: "2025-04-17", reason: "Personal Work", arrangedWith: "Prof. Kiran", currentStage: "HR" },
+        { id: 2, teacher: "Prof. B. Verma", dept: "CSE", subject: "TAFL", fromDate: "2025-04-18", toDate: "2025-04-20", reason: "Medical Emergency", arrangedWith: "Prof. Mehta", currentStage: "HR" },
+        { id: 3, teacher: "Ms. C. Das", dept: "IT", subject: "Python", fromDate: "2025-04-22", toDate: "2025-04-24", reason: "Training", arrangedWith: "Dr. Singh", currentStage: "HR" },
+        { id: 4, teacher: "Dr. S. Gupta", dept: "ECE", subject: "Electronics", fromDate: "2025-04-25", toDate: "2025-04-26", reason: "Family Function", arrangedWith: "Prof. Nair", currentStage: "HR" },
+        { id: 5, teacher: "Prof. R. Kumar", dept: "CSE", subject: "OS", fromDate: "2025-04-28", toDate: "2025-04-30", reason: "Conference", arrangedWith: "Dr. Sharma", currentStage: "HR" }
+    ];
+
+    let approvedLeaves = [
+        { id: 101, teacher: "Prof. Mehta", dept: "IT", subject: "DBMS", fromDate: "2025-04-10", toDate: "2025-04-12", reason: "Medical", arrangedWith: "Prof. Singh", approvedBy: "HOD", approvedOn: "2025-04-09" },
+        { id: 102, teacher: "Dr. Nair", dept: "ECE", subject: "Signals", fromDate: "2025-04-05", toDate: "2025-04-07", reason: "Personal", arrangedWith: "Prof. Rao", approvedBy: "HOD", approvedOn: "2025-04-04" }
+    ];
+
+    let rejectedLeaves = [
+        { id: 201, teacher: "Prof. Roy", dept: "ECE", subject: "English", fromDate: "2025-04-20", toDate: "2025-04-22", reason: "Family Function", arrangedWith: "Prof. Nair", rejectReason: "No substitute available", rejectedOn: "2025-04-18" }
+    ];
+
+    let profileData = { name: "Dr. Jaiba Isharat", designation: "HOD", email: "hod@mitmeerut.ac.in", phone: "+91 98765 43210" };
+
+    let notifications = [
+        { id: 1, title: " New Leave Request", message: "Dr. A. Sharma has submitted a leave request from 15-17 April", time: Date.now() - 300000, read: false },
+        { id: 2, title: " Leave Approved", message: "Prof. Mehta's leave has been approved by HOD", time: Date.now() - 3600000, read: false },
+        { id: 3, title: " Leave Rejected", message: "Prof. Roy's leave request was rejected", time: Date.now() - 7200000, read: false }
+    ];
+
+    // ========== HELPER FUNCTIONS ==========
+    function formatDateRange(fromDate, toDate) {
+        let from = new Date(fromDate), to = new Date(toDate);
+        return `${from.getDate()}/${from.getMonth()+1} - ${to.getDate()}/${to.getMonth()+1}`;
+    }
+
+    function showToast(msg, isError = false) {
+        let toast = document.createElement('div');
+        toast.className = 'toast-message' + (isError ? ' error' : '');
+        toast.innerHTML = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function closeDropdowns() {
+        document.getElementById('profileDropdown').classList.remove('show');
+        document.getElementById('notificationDropdown').classList.remove('show');
+    }
+
+    function toggleProfileDropdown() {
+        closeDropdowns();
+        document.getElementById('profileDropdown').classList.toggle('show');
+    }
+
+    // ========== LEAVE FUNCTIONS ==========
+    function goToPendingLeaves() { switchSection('leave'); setTimeout(() => { document.querySelector('[data-leave-tab="pending"]').click(); }, 100); }
+    function goToApprovedLeaves() { switchSection('leave'); setTimeout(() => { document.querySelector('[data-leave-tab="approved"]').click(); }, 100); }
+    function goToRejectedLeaves() { switchSection('leave'); setTimeout(() => { document.querySelector('[data-leave-tab="rejected"]').click(); }, 100); }
+    function showAllLeaveHistory() { switchSection('leave'); setTimeout(() => { document.querySelector('[data-leave-tab="all"]').click(); }, 100); }
+
+    function getAllLeaves() {
+        let all = [];
+        pendingLeaves.forEach(l => { all.push({ ...l, status: 'Pending', approvedBy: '-' }); });
+        approvedLeaves.forEach(l => { all.push({ ...l, status: 'Approved', approvedBy: l.approvedBy }); });
+        rejectedLeaves.forEach(l => { all.push({ ...l, status: 'Rejected', approvedBy: l.rejectReason || 'Rejected' }); });
+        return all.sort((a, b) => new Date(b.fromDate) - new Date(a.fromDate));
+    }
+
+    function updateStats() {
+        document.getElementById('statPending').innerText = pendingLeaves.length;
+        document.getElementById('statApproved').innerText = approvedLeaves.length;
+        document.getElementById('statRejected').innerText = rejectedLeaves.length;
+        document.getElementById('statTotalRequests').innerText = pendingLeaves.length + approvedLeaves.length + rejectedLeaves.length;
+        document.getElementById('pendingCountBadge').innerText = pendingLeaves.length;
+        document.getElementById('approvedCountBadge').innerText = approvedLeaves.length;
+        document.getElementById('rejectedCountBadge').innerText = rejectedLeaves.length;
+        document.getElementById('allCountBadge').innerText = pendingLeaves.length + approvedLeaves.length + rejectedLeaves.length;
+        applyDateRange();
+    }
+
+    function renderDashboardTable() {
+        let body = document.getElementById('dashboardPendingBody');
+        if(body) {
+            body.innerHTML = '';
+            pendingLeaves.slice(0,5).forEach(l => {
+                let statusClass = l.currentStage === 'HR' ? 'status-hr' : 'status-director';
+                let statusText = l.currentStage === 'HR' ? 'Pending at HR' : 'Pending at Director';
+                body.innerHTML += `<tr><td>${l.teacher}</td><td>${l.dept}</td><td>${formatDateRange(l.fromDate, l.toDate)}</td><td>${l.reason}</td><td><span class="status-badge ${statusClass}" onclick="showTrackingModal(${JSON.stringify(l).replace(/"/g, '&quot;')})">${statusText}</span></td><td><button class="btn-approve" onclick="approveLeave(${l.id})">Approve</button><button class="btn-reject" onclick="rejectLeave(${l.id})">Reject</button></td></tr>`;
+            });
+            if(pendingLeaves.length === 0) body.innerHTML = '<tr><td colspan="6" style="text-align:center;"> No pending leaves</td></tr>';
+        }
+    }
+
+    function renderAllLeaveHistory() {
+        let body = document.getElementById('allLeaveHistoryBody');
+        if(body) {
+            body.innerHTML = '';
+            let allLeaves = getAllLeaves();
+            allLeaves.slice(0,10).forEach(l => {
+                let statusClass = l.status === 'Pending' ? 'status-pending' : (l.status === 'Approved' ? 'status-approved' : 'status-rejected');
+                body.innerHTML += `<tr><td>${l.teacher}</td><td>${l.dept}</td><td>${formatDateRange(l.fromDate, l.toDate)}</td><td>${l.reason}</td><td><span class="status-badge ${statusClass}">${l.status}</span></td><td>${l.approvedBy || '-'}</td></tr>`;
+            });
+            if(allLeaves.length === 0) body.innerHTML = '<tr><td colspan="6" style="text-align:center;"> No leave requests found</td></tr>';
+        }
+    }
+
+    function renderLeaveTables() {
+        let pendingBody = document.getElementById('leavePendingBody');
+        if(pendingBody) {
+            pendingBody.innerHTML = '';
+            pendingLeaves.forEach(l => {
+                let statusClass = l.currentStage === 'HR' ? 'status-hr' : 'status-director';
+                pendingBody.innerHTML += `<tr><td>${l.teacher}</td><td>${l.dept}</td><td>${l.subject}</td><td>${formatDateRange(l.fromDate, l.toDate)}</td><td>${l.reason}</td><td>${l.arrangedWith}</td><td><span class="status-badge ${statusClass}" onclick="showTrackingModal(${JSON.stringify(l).replace(/"/g, '&quot;')})">${l.currentStage}</span></td><td><button class="btn-approve" onclick="approveLeave(${l.id})">Approve</button><button class="btn-reject" onclick="rejectLeave(${l.id})">Reject</button></td></tr>`;
+            });
+            if(pendingLeaves.length === 0) pendingBody.innerHTML = '<tr><td colspan="8" style="text-align:center;"> No pending leaves</td></tr>';
+        }
+
+        let approvedBody = document.getElementById('leaveApprovedBody');
+        if(approvedBody) {
+            approvedBody.innerHTML = '';
+            approvedLeaves.forEach(l => {
+                approvedBody.innerHTML += `<tr><td>${l.teacher}</td><td>${l.dept}</td><td>${l.subject}</td><td>${formatDateRange(l.fromDate, l.toDate)}</td><td>${l.reason}</td><td>${l.approvedBy}</td><td>${l.approvedOn}</td>
+                <td><button class="btn-reject-approved" onclick="rejectApprovedLeave(${l.id})"> Reject</button></td></tr>`;
+            });
+            if(approvedLeaves.length === 0) approvedBody.innerHTML = '<tr><td colspan="8" style="text-align:center;"> No approved leaves</td></tr>';
+        }
+
+        let rejectedBody = document.getElementById('leaveRejectedBody');
+        if(rejectedBody) {
+            rejectedBody.innerHTML = '';
+            rejectedLeaves.forEach(l => {
+                rejectedBody.innerHTML += `<tr><td>${l.teacher}</td><td>${l.dept}</td><td>${l.subject}</td><td>${formatDateRange(l.fromDate, l.toDate)}</td><td>${l.reason}</td><td>${l.rejectReason}</td><td>${l.rejectedOn}</td>
+                <td>
+                    <button class="btn-reapprove" onclick="reapproveLeave(${l.id})">↻ Re-approve</button>
+                    <button class="btn-delete-rejected" onclick="deleteRejectedLeave(${l.id})"> Delete</button>
+                </td></tr>`;
+            });
+            if(rejectedLeaves.length === 0) rejectedBody.innerHTML = '<tr><td colspan="8" style="text-align:center;"> No rejected leaves</td></tr>';
+        }
+
+        let allBody = document.getElementById('leaveAllBody');
+        if(allBody) {
+            allBody.innerHTML = '';
+            let allLeaves = getAllLeaves();
+            allLeaves.forEach(l => {
+                let statusClass = l.status === 'Pending' ? 'status-pending' : (l.status === 'Approved' ? 'status-approved' : 'status-rejected');
+                allBody.innerHTML += `<tr><td>${l.teacher}</td><td>${l.dept}</td><td>${l.subject}</td><td>${formatDateRange(l.fromDate, l.toDate)}</td><td>${l.reason}</td><td><span class="status-badge ${statusClass}">${l.status}</span></td><td>${l.approvedBy || '-'}</td></tr>`;
+            });
+            if(allLeaves.length === 0) allBody.innerHTML = '<tr><td colspan="7" style="text-align:center;"> No leave requests found</td></tr>';
+        }
+    }
+
+    function approveLeave(id) {
+        let leave = pendingLeaves.find(l => l.id === id);
+        if(leave) {
+            if(leave.currentStage === 'HR') {
+                leave.currentStage = 'Director';
+                showToast(` ${leave.teacher} approved by HOD! Now pending at Director`, false);
+                renderAllTables();
+                updateStats();
+                addNotification('Leave Forwarded', `${leave.teacher}'s leave forwarded to Director`);
+            } else if(leave.currentStage === 'Director') {
+                let approved = { ...leave, approvedBy: "HOD + Director", approvedOn: new Date().toLocaleDateString() };
+                delete approved.id;
+                approved.id = approvedLeaves.length + 101;
+                approvedLeaves.push(approved);
+                pendingLeaves = pendingLeaves.filter(l => l.id !== id);
+                showToast(` ${leave.teacher}'s leave FULLY APPROVED!`, false);
+                renderAllTables();
+                updateStats();
+                addNotification('Leave Approved', `${leave.teacher}'s leave fully approved`);
+            }
+        }
+    }
+
+    function rejectLeave(id) {
+        let reason = prompt("Enter rejection reason:");
+        if(reason) {
+            let leave = pendingLeaves.find(l => l.id === id);
+            if(leave) {
+                let rejected = { ...leave, rejectReason: reason, rejectedOn: new Date().toLocaleDateString() };
+                delete rejected.id;
+                rejected.id = rejectedLeaves.length + 201;
+                rejectedLeaves.push(rejected);
+                pendingLeaves = pendingLeaves.filter(l => l.id !== id);
+                showToast(` ${leave.teacher}'s leave rejected! Reason: ${reason}`, true);
+                renderAllTables();
+                updateStats();
+                addNotification('Leave Rejected', `${leave.teacher}'s leave rejected`);
+            }
+        }
+    }
+
+    function rejectApprovedLeave(id) {
+        let leave = approvedLeaves.find(l => l.id === id);
+        if(leave) {
+            if(confirm(`Reject ${leave.teacher}'s approved leave? It will be moved to Rejected section.`)) {
+                let rejected = {
+                    id: rejectedLeaves.length + 201,
+                    teacher: leave.teacher,
+                    dept: leave.dept,
+                    subject: leave.subject,
+                    fromDate: leave.fromDate,
+                    toDate: leave.toDate,
+                    reason: leave.reason,
+                    arrangedWith: leave.arrangedWith || 'N/A',
+                    rejectReason: "Rejected by HOD (from Approved)",
+                    rejectedOn: new Date().toLocaleDateString()
+                };
+                rejectedLeaves.push(rejected);
+                approvedLeaves = approvedLeaves.filter(l => l.id !== id);
+                showToast(` ${leave.teacher}'s leave moved to Rejected section!`, false);
+                renderAllTables();
+                updateStats();
+                addNotification('Leave Rejected', `${leave.teacher}'s approved leave rejected`);
+            }
+        }
+    }
+
+    function reapproveLeave(id) {
+        let leave = rejectedLeaves.find(l => l.id === id);
+        if(leave) {
+            if(confirm(`Re-approve ${leave.teacher}'s leave? It will be moved to Approved section directly.`)) {
+                let approved = {
+                    id: approvedLeaves.length + 101,
+                    teacher: leave.teacher,
+                    dept: leave.dept,
+                    subject: leave.subject,
+                    fromDate: leave.fromDate,
+                    toDate: leave.toDate,
+                    reason: leave.reason,
+                    arrangedWith: leave.arrangedWith || 'N/A',
+                    approvedBy: "HOD (Re-approved)",
+                    approvedOn: new Date().toLocaleDateString()
+                };
+                approvedLeaves.push(approved);
+                rejectedLeaves = rejectedLeaves.filter(l => l.id !== id);
+                showToast(` ${leave.teacher}'s leave RE-APPROVED and moved to Approved section!`, false);
+                renderAllTables();
+                updateStats();
+                addNotification('Leave Re-approved', `${leave.teacher}'s leave re-approved`);
+            }
+        }
+    }
+
+    function deleteRejectedLeave(id) {
+        if(confirm("Permanently delete this rejected leave record?")) {
+            rejectedLeaves = rejectedLeaves.filter(l => l.id !== id);
+            showToast(`️ Rejected leave deleted permanently.`, false);
+            renderAllTables();
+            updateStats();
+        }
+    }
+
+    function showTrackingModal(leave) {
+        let stageClass1 = '', stageClass2 = '', stageClass3 = '';
+        if(leave.currentStage === 'HR') { stageClass1 = 'completed'; stageClass2 = 'active'; }
+        else if(leave.currentStage === 'Director') { stageClass1 = 'completed'; stageClass2 = 'completed'; stageClass3 = 'active'; }
+        else { stageClass1 = 'active'; }
+        document.getElementById('trackingBody').innerHTML = `
+            <div class="tracking-header">
+                <h3> Leave Request Tracking</h3>
+                <p>${leave.teacher} - ${leave.dept}</p>
+            </div>
+            <div class="tracking-body">
+                <div class="stage-timeline">
+                    <div class="stage ${stageClass1}">
+                        <div class="stage-circle">1</div>
+                        <div class="stage-name">HOD</div>
+                        <div class="stage-status">${leave.currentStage === 'HR' || leave.currentStage === 'Director' ? ' Approved' : ' Pending'}</div>
+                    </div>
+                    <div class="stage ${stageClass2}">
+                        <div class="stage-circle">2</div>
+                        <div class="stage-name">Director</div>
+                        <div class="stage-status">${leave.currentStage === 'Director' ? ' Approved' : (leave.currentStage === 'HR' ? ' In Progress' : ' Pending')}</div>
+                    </div>
+                    <div class="stage ${stageClass3}">
+                        <div class="stage-circle">3</div>
+                        <div class="stage-name">Registrar</div>
+                        <div class="stage-status">${leave.currentStage === 'Director' ? ' In Progress' : ' Pending'}</div>
+                    </div>
+                </div>
+                <div style="background:#f8fafc; border-radius:16px; padding:16px; margin-top:20px;">
+                    <p><strong>‍ Teacher:</strong> ${leave.teacher}</p>
+                    <p><strong> Department:</strong> ${leave.dept}</p>
+                    <p><strong> Subject:</strong> ${leave.subject}</p>
+                    <p><strong> Leave Dates:</strong> ${formatDateRange(leave.fromDate, leave.toDate)}</p>
+                    <p><strong> Reason:</strong> ${leave.reason}</p>
+                    <p><strong> Arranged With:</strong> ${leave.arrangedWith}</p>
+                    <p><strong> Current Stage:</strong> <span class="status-badge status-${leave.currentStage === 'HR' ? 'hr' : 'director'}">${leave.currentStage}</span></p>
+                </div>
+            </div>
+            <div class="tracking-footer">
+                <button class="btn-primary" onclick="closeTrackingModal()" style="padding:8px 24px;">Close</button>
+            </div>
+        `;
+        document.getElementById('trackingModal').classList.add('show');
+    }
+
+    function closeTrackingModal() { document.getElementById('trackingModal').classList.remove('show'); }
+
+    function renderAllTables() { renderDashboardTable(); renderLeaveTables(); renderAllLeaveHistory(); updateStats(); }
+
+    // ========== TIMETABLE FUNCTIONS ==========
+    const daysList = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
+    const cseTimetable = {
+        "MON": [{ s: "OOPJ", t: "Mr. Amol Sharma", e: "F-210" },{ s: "CYS / PYP", t: "Ms. Rishu Jain", e: "F-210" },{ s: "TAFL", t: "Mr. Prem Kishor Gautam", e: "F-210" },{ s: "ESE / MATHS", t: "Mr. Sandeep Tyagi", e: "F-210" },{ s: "LUNCH", t: "", e: "" },{ s: "APT", t: "Mr. Deepak Sharma", e: "F-210" },{ s: "SAY", t: "", e: "Ground" },{ s: "PROJECT", t: "", e: "" },{ s: "", t: "", e: "" }],
+        "TUE": [{ s: "ESE / MATHS", t: "Mr. Sandeep Tyagi", e: "F-210" },{ s: "TAFL", t: "Mr. Prem Kishor Gautam", e: "F-210" },{ s: "CSW-G1", t: "Mr. Mayank Parashar", e: "F-406A" },{ s: "WDJ-G2", t: "Ms. Ritika Garg", e: "F-406B" },{ s: "LUNCH", t: "", e: "" },{ s: "SOS", t: "Ms. Priya Chaudhary", e: "F-210" },{ s: "OS", t: "Dr. Suneet Shukla", e: "F-210" },{ s: "CYS / PYP", t: "Ms. Rishu Jain", e: "F-210" },{ s: "UHVPE", t: "Ms. Lekhika Prakash", e: "F-210" }],
+        "WED": [{ s: "OS", t: "Dr. Suneet Shukla", e: "F-210" },{ s: "OOPJ", t: "Mr. Amol Sharma", e: "F-210" },{ s: "OSL", t: "Dr. Suneet Shukla", e: "F-404A" },{ s: "OOPJL", t: "Ms. Rishu Jain", e: "F-404B" },{ s: "LUNCH", t: "", e: "" },{ s: "DSJ", t: "Mr. Amol Sharma", e: "F-204" },{ s: "DSJ", t: "Mr. Amol Sharma", e: "F-204" },{ s: "TAFL", t: "Mr. Prem Kishor Gautam", e: "F-210" },{ s: "ESE / MATHS", t: "Mr. Sandeep Tyagi", e: "F-210" }],
+        "THU": [{ s: "OOPJ", t: "Mr. Amol Sharma", e: "F-210" },{ s: "TAFL", t: "Mr. Prem Kishor Gautam", e: "F-210" },{ s: "OSL", t: "Dr. Suneet Shukla", e: "F-404A" },{ s: "OOPJL", t: "Ms. Rishu Jain", e: "F-404B" },{ s: "LUNCH", t: "", e: "" },{ s: "CYS / PYP", t: "Ms. Rishu Jain", e: "F-210" },{ s: "OS", t: "Dr. Suneet Shukla", e: "F-210" },{ s: "OOPJ", t: "Mr. Amol Sharma", e: "F-210" },{ s: "ESE / MATHS", t: "Mr. Sandeep Tyagi", e: "F-210" }],
+        "FRI": [{ s: "CYS / PYP", t: "Ms. Rishu Jain", e: "F-210" },{ s: "UHVPE", t: "Ms. Lekhika Prakash", e: "F-210" },{ s: "DSJ", t: "Mr. Amol Sharma", e: "F-204" },{ s: "DSJ", t: "Mr. Amol Sharma", e: "F-204" },{ s: "LUNCH", t: "", e: "" },{ s: "OS", t: "Dr. Suneet Shukla", e: "F-210" },{ s: "ESE / MATHS", t: "Ms. Rishu Jain", e: "F-210" },{ s: "CSW-G2", t: "Mr. Mayank Parashar", e: "F-406A" },{ s: "", t: "", e: "" }]
+    };
+    const departmentTimetables = { CSE: cseTimetable, DS: cseTimetable, AIML: cseTimetable, ECE: cseTimetable, ME: cseTimetable, CE: cseTimetable };
+    const departments = { CSE: { years: ["1st","2nd","3rd","4th"], semesters: { "1st":["1st","2nd"],"2nd":["3rd","4th"],"3rd":["5th","6th"],"4th":["7th","8th"] }, sections: ["A","B","C","D"] }, DS: { years: ["1st","2nd","3rd","4th"], semesters: { "1st":["1st","2nd"],"2nd":["3rd","4th"],"3rd":["5th","6th"],"4th":["7th","8th"] }, sections: ["A","B"] }, AIML: { years: ["1st","2nd","3rd","4th"], semesters: { "1st":["1st","2nd"],"2nd":["3rd","4th"],"3rd":["5th","6th"],"4th":["7th","8th"] }, sections: ["A","B"] }, ECE: { years: ["1st","2nd","3rd","4th"], semesters: { "1st":["1st","2nd"],"2nd":["3rd","4th"],"3rd":["5th","6th"],"4th":["7th","8th"] }, sections: ["A","B","C"] }, ME: { years: ["1st","2nd","3rd","4th"], semesters: { "1st":["1st","2nd"],"2nd":["3rd","4th"],"3rd":["5th","6th"],"4th":["7th","8th"] }, sections: ["A","B"] }, CE: { years: ["1st","2nd","3rd","4th"], semesters: { "1st":["1st","2nd"],"2nd":["3rd","4th"],"3rd":["5th","6th"],"4th":["7th","8th"] }, sections: ["A","B"] } };
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+
+    function getColorClass(subject) { if(!subject) return ''; const s = subject.toUpperCase(); if(s.includes('LUNCH')) return 'bg-lunch'; if(s.includes('OOPJ')) return 'bg-oopj'; if(s.includes('TAFL')) return 'bg-tafl'; if(s.includes('OS')) return 'bg-os'; if(s.includes('SAY')) return 'bg-say'; if(s.includes('UHVPE')) return 'bg-uhvp'; if(s.includes('CYS')) return 'bg-cys'; if(s.includes('DSJ')) return 'bg-dsj'; if(s.includes('ESE')||s.includes('MATHS')) return 'bg-maths'; if(s.includes('APT')) return 'bg-apt'; return ''; }
+
+    function loadTimetable() {
+        const dept = document.getElementById('deptSelect').value, year = document.getElementById('yearSelectTT').value, semester = document.getElementById('semesterSelectTT').value, section = document.getElementById('sectionSelectTT').value;
+        if(!dept || !year || !semester || !section) { showToast(' Please select all fields', true); return; }
+        let data = JSON.parse(JSON.stringify(departmentTimetables[dept] || cseTimetable));
+        const semNum = semester.replace(/[^0-9]/g, '');
+        for(let day of daysList) { for(let i=0; i<data[day].length; i++) { if(data[day][i].t && data[day][i].t !== "") data[day][i].t += ` (Sem ${semNum})`; if(data[day][i].e && data[day][i].e !== "" && data[day][i].e !== "LUNCH") data[day][i].e += `-${section}`; } }
+        let html = `<table class="timetable"><thead><tr><th>Day</th><th>09:30-10:20</th><th>10:20-11:10</th><th>11:10-12:00</th><th>12:00-12:50</th><th>12:50-1:30</th><th>1:30-2:20</th><th>02:20-3:10</th><th>03:10-4:00</th><th>04:00-4:50</th></tr></thead><tbody>`;
+        for(let day of daysList) {
+            html += `<tr><td class="day-col">${day}</td>`;
+            for(let i=0; i<9; i++) { const slot = data[day][i] || { s: '', t: '', e: '' }; const isLunch = slot.s === 'LUNCH'; const colorClass = getColorClass(slot.s); if(isLunch) html += `<td class="${colorClass}" style="font-size:11px; font-weight:600;">️ LUNCH</td>`; else html += `<td class="${colorClass}" style="font-size:11px;"><div><strong>${escapeHtml(slot.s || '—')}</strong><br><small>${escapeHtml(slot.t)}</small>${slot.e ? `<br><span style="font-size:9px;">${escapeHtml(slot.e)}</span>` : ''}</div></td>`; }
+            html += `</tr>`;
+        }
+        html += `</tbody></table>`;
+        document.getElementById('timetableWrapper').innerHTML = html;
+        document.getElementById('timetableInfo').innerHTML = `${dept} | ${year} Year | ${semester} Semester | Section ${section}`;
+        showToast(` Timetable loaded for ${dept} Section ${section}`);
+    }
+
+    // ========== TAB SWITCHING ==========
+    function switchSection(sectionId) {
+        document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+        document.getElementById(`${sectionId}-section`).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('active'); if(btn.getAttribute('data-section') === sectionId) btn.classList.add('active'); });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchSection(btn.getAttribute('data-section')));
+    });
+
+    // ========== INNER TABS ==========
+    document.querySelectorAll('[data-leave-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+            let tabType = tab.getAttribute('data-leave-tab');
+            document.querySelectorAll('[data-leave-tab]').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('leavePendingContainer').style.display = tabType === 'pending' ? 'block' : 'none';
+            document.getElementById('leaveApprovedContainer').style.display = tabType === 'approved' ? 'block' : 'none';
+            document.getElementById('leaveRejectedContainer').style.display = tabType === 'rejected' ? 'block' : 'none';
+            document.getElementById('leaveAllContainer').style.display = tabType === 'all' ? 'block' : 'none';
+        });
+    });
+
+    // ========== PROFILE FUNCTIONS ==========
+    function openEditProfileModal() {
+        document.getElementById('editName').value = profileData.name;
+        document.getElementById('editDesignation').value = profileData.designation;
+        document.getElementById('editEmail').value = profileData.email;
+        document.getElementById('editPhone').value = profileData.phone;
+        document.getElementById('editProfileModal').classList.add('show');
+        closeDropdowns();
+    }
+
+    function closeEditProfileModal() { document.getElementById('editProfileModal').classList.remove('show'); }
+
+    function saveProfile() {
+        profileData.name = document.getElementById('editName').value;
+        profileData.designation = document.getElementById('editDesignation').value;
+        profileData.email = document.getElementById('editEmail').value;
+        profileData.phone = document.getElementById('editPhone').value;
+        document.getElementById('profileNameDisplay').innerHTML = profileData.name.split(' ').slice(0,2).join(' ');
+        document.getElementById('dropdownName').innerHTML = profileData.name;
+        document.getElementById('dropdownAvatar').innerHTML = profileData.name.charAt(0).toUpperCase();
+        document.getElementById('avatarInitials').innerHTML = profileData.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        showToast(" Profile Updated Successfully!");
+        closeEditProfileModal();
+    }
+
+    function openChangePasswordModal() { document.getElementById('changePasswordModal').classList.add('show'); closeDropdowns(); }
+    function closeChangePasswordModal() { document.getElementById('changePasswordModal').classList.remove('show'); }
+
+    function changePassword() {
+        let curr = document.getElementById('currentPassword').value, newP = document.getElementById('newPassword').value, conf = document.getElementById('confirmPassword').value;
+        if(!curr || !newP || !conf) { showToast(" Please fill all fields!", true); return; }
+        if(newP !== conf) { showToast(" New passwords do not match!", true); return; }
+        if(newP.length < 6) { showToast(" Password must be at least 6 characters!", true); return; }
+        showToast(" Password changed successfully!");
+        closeChangePasswordModal();
+    }
+
+    function logout() { if(confirm("Logout?")) { showToast(" Logged out"); setTimeout(()=>location.reload(),1000); } }
+
+    // ========== NOTIFICATION FUNCTIONS ==========
+    function updateNotificationUI() {
+        const unreadCount = notifications.filter(n => !n.read).length;
+        document.getElementById('notificationCount').innerText = unreadCount;
+        const container = document.getElementById('notificationList');
+        if(!container) return;
+        if(notifications.length === 0) {
+            container.innerHTML = `<div class="empty-notification"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>`;
+            return;
+        }
+        container.innerHTML = notifications.map(notif => `
+            <div class="notification-item ${!notif.read ? 'unread' : ''}" onclick="markAsRead(${notif.id})">
+                <div class="notification-title">${notif.title}</div>
+                <div class="notification-message">${notif.message}</div>
+                <div class="notification-time">${formatTimeAgo(notif.time)}</div>
+                <button class="delete-notif-btn" onclick="event.stopPropagation(); deleteNotification(${notif.id})"><i class="fas fa-trash"></i></button>
+            </div>
+        `).join('');
+    }
+
+    function formatTimeAgo(timestamp) {
+        const mins = Math.floor((Date.now() - timestamp) / 60000);
+        if(mins < 1) return 'Just now';
+        if(mins < 60) return `${mins} min ago`;
+        if(mins < 1440) return `${Math.floor(mins/60)} hours ago`;
+        return `${Math.floor(mins/1440)} days ago`;
+    }
+
+    function addNotification(title, message) {
+        notifications.unshift({ id: Date.now(), title, message, time: Date.now(), read: false });
+        if(notifications.length > 50) notifications.pop();
+        updateNotificationUI();
+        showToast(` ${title}`);
+    }
+
+    function markAsRead(id) {
+        const notif = notifications.find(n => n.id === id);
+        if(notif) { notif.read = true; updateNotificationUI(); }
+    }
+
+    function markAllRead() { notifications.forEach(n => n.read = true); updateNotificationUI(); showToast("All marked read"); }
+    function deleteNotification(id) { notifications = notifications.filter(n => n.id !== id); updateNotificationUI(); showToast("️ Deleted"); }
+    function deleteAllNotifications() { if(confirm("Delete all?")) { notifications = []; updateNotificationUI(); showToast("️ All deleted"); } }
+
+    document.getElementById('notificationBell').addEventListener('click', function(e) {
+        e.stopPropagation();
+        closeDropdowns();
+        document.getElementById('notificationDropdown').classList.toggle('show');
+        updateNotificationUI();
+    });
+
+    document.addEventListener('click', function(e) {
+        if(!e.target.closest('.profile-container')) document.getElementById('profileDropdown').classList.remove('show');
+        if(!e.target.closest('.notification-icon') && !e.target.closest('.notification-dropdown')) {
+            document.getElementById('notificationDropdown').classList.remove('show');
+        }
+    });
+
+    document.getElementById('deptSelect').addEventListener('change', function() {
+        const dept = this.value;
+        const yearSelect = document.getElementById('yearSelectTT');
+        const semSelect = document.getElementById('semesterSelectTT');
+        const secSelect = document.getElementById('sectionSelectTT');
+        if(!dept) {
+            yearSelect.innerHTML='<option value="">-- Select Year --</option>';
+            yearSelect.disabled=true;
+            semSelect.innerHTML='<option value="">-- Select Semester --</option>';
+            semSelect.disabled=true;
+            secSelect.innerHTML='<option value="">-- Select Section --</option>';
+            secSelect.disabled=true;
+            return;
+        }
+        const years = departments[dept]?.years || [];
+        yearSelect.innerHTML='<option value="">-- Select Year --</option>';
+        years.forEach(y=>{ yearSelect.innerHTML+=`<option value="${y}">${y} Year</option>`; });
+        yearSelect.disabled=false;
+        semSelect.innerHTML='<option value="">-- Select Semester --</option>';
+        semSelect.disabled=true;
+        secSelect.innerHTML='<option value="">-- Select Section --</option>';
+        secSelect.disabled=true;
+    });
+
+    document.getElementById('yearSelectTT').addEventListener('change', function() {
+        const dept = document.getElementById('deptSelect').value;
+        const year = this.value;
+        const semSelect = document.getElementById('semesterSelectTT');
+        const secSelect = document.getElementById('sectionSelectTT');
+        if(!dept||!year) {
+            semSelect.innerHTML='<option value="">-- Select Semester --</option>';
+            semSelect.disabled=true;
+            secSelect.innerHTML='<option value="">-- Select Section --</option>';
+            secSelect.disabled=true;
+            return;
+        }
+        const sems = departments[dept]?.semesters[year] || [];
+        semSelect.innerHTML='<option value="">-- Select Semester --</option>';
+        sems.forEach(s=>{ semSelect.innerHTML+=`<option value="${s}">${s} Semester</option>`; });
+        semSelect.disabled=false;
+        secSelect.innerHTML='<option value="">-- Select Section --</option>';
+        secSelect.disabled=true;
+    });
+
+    document.getElementById('semesterSelectTT').addEventListener('change', function() {
+        const dept = document.getElementById('deptSelect').value;
+        const secSelect = document.getElementById('sectionSelectTT');
+        if(!dept) {
+            secSelect.innerHTML='<option value="">-- Select Section --</option>';
+            secSelect.disabled=true;
+            return;
+        }
+        const sections = departments[dept]?.sections || [];
+        secSelect.innerHTML='<option value="">-- Select Section --</option>';
+        sections.forEach(s=>{ secSelect.innerHTML+=`<option value="${s}">Section ${s}</option>`; });
+        secSelect.disabled=false;
+    });
+
+    // ========== DATE RANGE FUNCTIONS FOR QUICK STATS ==========
+    function setDefaultDates() {
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        
+        document.getElementById('fromDate').value = firstDay.toISOString().split('T')[0];
+        document.getElementById('toDate').value = lastDay.toISOString().split('T')[0];
+    }
+
+    function applyQuickRange() {
+        const range = document.getElementById('quickDateRange').value;
+        const today = new Date();
+        let fromDate = new Date();
+        let toDate = new Date();
+        let label = '';
+        
+        switch(range) {
+            case 'today':
+                fromDate = new Date(today);
+                toDate = new Date(today);
+                label = 'Today';
+                break;
+            case 'week':
+                fromDate = new Date(today);
+                fromDate.setDate(today.getDate() - 7);
+                toDate = new Date(today);
+                label = 'Last 7 Days';
+                break;
+            case 'month':
+                fromDate = new Date(today);
+                fromDate.setDate(today.getDate() - 30);
+                toDate = new Date(today);
+                label = 'Last 30 Days';
+                break;
+            case 'quarter':
+                fromDate = new Date(today);
+                fromDate.setMonth(today.getMonth() - 3);
+                toDate = new Date(today);
+                label = 'Last 3 Months';
+                break;
+            case 'year':
+                fromDate = new Date(today);
+                fromDate.setFullYear(today.getFullYear() - 1);
+                toDate = new Date(today);
+                label = 'Last 1 Year';
+                break;
+            case 'all':
+                fromDate = new Date(2020, 0, 1);
+                toDate = new Date(today);
+                label = 'All Time';
+                break;
+            default:
+                return;
+        }
+        
+        document.getElementById('fromDate').value = fromDate.toISOString().split('T')[0];
+        document.getElementById('toDate').value = toDate.toISOString().split('T')[0];
+        document.getElementById('rangeLabel').innerHTML = 'Showing: ' + label;
+        
+        applyDateRange();
+    }
+
+    function applyDateRange() {
+        const fromDate = document.getElementById('fromDate').value;
+        const toDate = document.getElementById('toDate').value;
+        
+        if (!fromDate || !toDate) {
+            showToast('Please select both dates', true);
+            return;
+        }
+        
+        const from = new Date(fromDate);
+        const to = new Date(toDate);
+        
+        if (from > to) {
+            showToast('From date cannot be after To date', true);
+            return;
+        }
+        
+        const fromDisplay = from.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const toDisplay = to.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('rangeLabel').innerHTML = 'Showing: ' + fromDisplay + ' - ' + toDisplay;
+        
+        document.getElementById('quickDateRange').value = '';
+        
+        let pendingCount = 0;
+        let approvedCount = 0;
+        let rejectedCount = 0;
+        
+        pendingLeaves.forEach(l => {
+            if (isDateInRange(l.fromDate, fromDate, toDate) || isDateInRange(l.toDate, fromDate, toDate)) {
+                pendingCount++;
+            }
+        });
+        
+        approvedLeaves.forEach(l => {
+            if (isDateInRange(l.fromDate, fromDate, toDate) || isDateInRange(l.toDate, fromDate, toDate)) {
+                approvedCount++;
+            }
+        });
+        
+        rejectedLeaves.forEach(l => {
+            if (isDateInRange(l.fromDate, fromDate, toDate) || isDateInRange(l.toDate, fromDate, toDate)) {
+                rejectedCount++;
+            }
+        });
+        
+        document.getElementById('qsPending').innerText = pendingCount;
+        document.getElementById('qsApproved').innerText = approvedCount;
+        document.getElementById('qsRejected').innerText = rejectedCount;
+        document.getElementById('qsTotal').innerText = pendingCount + approvedCount + rejectedCount;
+        
+        showToast('Stats updated for selected date range');
+    }
+
+    function isDateInRange(dateStr, fromDate, toDate) {
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        const from = new Date(fromDate);
+        const to = new Date(toDate);
+        from.setHours(0, 0, 0, 0);
+        to.setHours(23, 59, 59, 999);
+        return d >= from && d <= to;
+    }
+
+    // ========== EXPOSE FUNCTIONS TO WINDOW ==========
+    window.approveLeave = approveLeave;
+    window.rejectLeave = rejectLeave;
+    window.rejectApprovedLeave = rejectApprovedLeave;
+    window.reapproveLeave = reapproveLeave;
+    window.deleteRejectedLeave = deleteRejectedLeave;
+    window.showTrackingModal = showTrackingModal;
+    window.closeTrackingModal = closeTrackingModal;
+    window.loadTimetable = loadTimetable;
+    window.toggleProfileDropdown = toggleProfileDropdown;
+    window.logout = logout;
+    window.goToPendingLeaves = goToPendingLeaves;
+    window.goToApprovedLeaves = goToApprovedLeaves;
+    window.goToRejectedLeaves = goToRejectedLeaves;
+    window.showAllLeaveHistory = showAllLeaveHistory;
+    window.openEditProfileModal = openEditProfileModal;
+    window.closeEditProfileModal = closeEditProfileModal;
+    window.saveProfile = saveProfile;
+    window.openChangePasswordModal = openChangePasswordModal;
+    window.closeChangePasswordModal = closeChangePasswordModal;
+    window.changePassword = changePassword;
+    window.markAsRead = markAsRead;
+    window.markAllRead = markAllRead;
+    window.deleteAllNotifications = deleteAllNotifications;
+    window.applyDateRange = applyDateRange;
+    window.applyQuickRange = applyQuickRange;
+
+    // ========== INITIALIZE ==========
+    renderAllTables();
+    updateNotificationUI();
+    setDefaultDates();
+
+    setTimeout(() => {
+        document.getElementById('deptSelect').value = 'CSE';
+        document.getElementById('deptSelect').dispatchEvent(new Event('change'));
+        setTimeout(() => {
+            document.getElementById('yearSelectTT').value = '4th';
+            document.getElementById('yearSelectTT').dispatchEvent(new Event('change'));
+            setTimeout(() => {
+                document.getElementById('semesterSelectTT').value = '7th';
+                document.getElementById('semesterSelectTT').dispatchEvent(new Event('change'));
+                setTimeout(() => {
+                    document.getElementById('sectionSelectTT').value = 'D';
+                    loadTimetable();
+                }, 100);
+            }, 100);
+        }, 100);
+    }, 100);
+
+    switchSection('dashboard');
+</script>
+<script>
+  (function(){
+    function logoutToHome(){
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.replace('/login');
+      }
+    }
+    window.logout = logoutToHome;
+    window.handleLogout = logoutToHome;
+    document.addEventListener('click', function(e){
+      const btn = e.target.closest && e.target.closest('.logout-to-home');
+      if (btn) logoutToHome();
+    });
+  })();
+</script>
+</body>
+</html>

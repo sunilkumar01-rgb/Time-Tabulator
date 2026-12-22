@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Timetable Entries</title>
+</head>
+
+<body>
+
+    <h1>Timetable Entries</h1>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Day</th>
+                <th>Class</th>
+                <th>Semester</th>
+                <th>Section</th>
+                <th>Room No.</th>
+                <th>Time Slot</th>
+                <th>Subject</th>
+                <th>Faculty</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="entry : ${timetableEntries}">
+
+                <td th:text="${entry.id}"></td>
+
+                <td th:text="${entry.day}"></td>
+
+                <td th:text="${entry.academicClass.branch.name}"></td>
+
+                <td th:text="${entry.academicClass.semester}"></td>
+
+                <td th:text="${entry.academicClass.section}"></td>
+
+                <td th:text="${entry.academicClass.roomNo}"></td>
+
+                <td th:text="${entry.timeSlot.displayTime}"></td>
+
+                <td th:text="${entry.subject.code}"></td>
+
+                <td th:text="${entry.faculty.code}"></td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</body>
+
+</html>

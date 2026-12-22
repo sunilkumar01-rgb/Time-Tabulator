@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable Entry</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { margin: 0; background: #f4f6f9; color: #222; padding-bottom: 100px; }
+        .header { background: #1f4e78; color: white; padding: 20px 30px; font-size: 28px; font-weight: bold; }
+        .container { padding: 25px; }
+
+        .box {
+            background: white; padding: 20px; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12); margin-bottom: 25px;
+        }
+        .box-title { font-size: 20px; font-weight: bold; margin-bottom: 18px; color: #1f4e78; }
+
+        .field label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 13px; }
+        .field select {
+            width: 100%; max-width: 500px; padding: 10px; border: 1px solid #bbb;
+            border-radius: 6px; font-size: 14px; background: white;
+        }
+
+        #timetableGrid { width: 100%; border-collapse: collapse; margin-top: 15px; min-width: 1000px; }
+        #timetableGrid th, #timetableGrid td {
+            border: 1px solid #aaa; padding: 6px; text-align: center;
+            vertical-align: middle; font-size: 12px;
+        }
+        #timetableGrid th { background: #1f4e78; color: white; font-weight: bold; padding: 10px; }
+        .day-col { font-weight: bold; background: #eef3f8; padding: 10px !important; }
+
+        .slot-cell {
+            min-width: 110px; height: 70px; padding: 0 !important;
+            cursor: pointer; transition: all 0.15s; position: relative;
+        }
+        .slot-cell:hover { opacity: 0.85; }
+
+        .cell-content {
+            width: 100%; height: 100%; padding: 6px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .cell-subject { font-size: 13px; font-weight: bold; margin-bottom: 2px; }
+        .cell-faculty { font-size: 11px; color: #444; }
+
+        .cell-empty {
+            color: #bbb; font-size: 24px; font-weight: bold;
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .cell-delete {
+            position: absolute; top: 2px; right: 2px;
+            background: #dc3545; color: white; border: none;
+            border-radius: 50%; width: 18px; height: 18px;
+            font-size: 12px; cursor: pointer; display: none;
+            line-height: 1; padding: 0;
+        }
+        .slot-cell:hover .cell-delete { display: block; }
+
+        .lunch-cell {
+            background: #fff3cd; font-weight: bold; color: #856404;
+            letter-spacing: 3px; padding: 10px !important;
+        }
+
+        .lab-entry-row {
+            padding: 4px 6px;
+            border-bottom: 1px dashed #999;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+        .lab-entry-row:last-child { border-bottom: none; }
+        .lab-fac { font-weight: bold; color: #1f4e78; }
+        .lab-sub { font-weight: bold; }
+        .lab-room { color: #555; }
+
+        #counsellorTable { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        #counsellorTable th, #counsellorTable td {
+            border: 1px solid #aaa; padding: 10px; text-align: center; font-size: 13px;
+        }
+        #counsellorTable th { background: #1f4e78; color: white; font-weight: bold; }
+        #counsellorTable tr:nth-child(even) { background: #f8f9fa; }
+        #counsellorTable tr.total-row { font-weight: bold; background: #eef3f8; }
+        #counsellorTable tr.pending-row td { background: #fff9e6; }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: white; border-radius: 10px;
+            width: 560px; max-width: 95%; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-title {
+            font-size: 20px; font-weight: bold; color: #1f4e78;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 2px solid #1f4e78;
+        }
+        .modal-field { margin-bottom: 15px; }
+        .modal-field label {
+            display: block; font-weight: bold; margin-bottom: 6px; font-size: 14px;
+        }
+        .modal-field select, .modal-field input {
+            width: 100%; padding: 10px; border: 1px solid #bbb;
+            border-radius: 6px; font-size: 15px;
+        }
+
+        .lab-section {
+            border: 2px dashed #1f4e78;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            background: #f9fbfd;
+        }
+        .lab-section-title {
+            font-weight: bold; color: #1f4e78;
+            margin-bottom: 10px; font-size: 14px;
+        }
+
+        .modal-buttons {
+            display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end;
+        }
+        .btn-primary {
+            background: #28a745; color: white; border: none;
+            padding: 12px 28px; border-radius: 6px; cursor: pointer;
+            font-size: 15px; font-weight: bold;
+        }
+        .btn-primary:hover { background: #1e7e34; }
+        .btn-secondary {
+            background: #6c757d; color: white; border: none;
+            padding: 12px 28px; border-radius: 6px; cursor: pointer;
+            font-size: 15px;
+        }
+        .btn-secondary:hover { background: #545b62; }
+
+        .fixed-buttons {
+            position: fixed; bottom: 20px; right: 20px;
+            display: flex; gap: 12px; z-index: 999;
+        }
+        .fixed-buttons button {
+            padding: 14px 32px; font-size: 16px; font-weight: bold;
+            border: none; border-radius: 8px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25); transition: all 0.2s;
+        }
+        .fixed-btn-save { background: #28a745; color: white; }
+        .fixed-btn-save:hover { background: #1e7e34; transform: translateY(-2px); }
+        .fixed-btn-reset { background: #6c757d; color: white; }
+        .fixed-btn-reset:hover { background: #545b62; transform: translateY(-2px); }
+
+        .msg {
+            padding: 10px; border-radius: 6px; margin-top: 15px;
+            display: none; font-weight: bold;
+        }
+        .msg-success { background: #d4edda; color: #155724; }
+        .msg-error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+
+<body>
+
+<div class="header">Timetable Entry Management</div>
+
+<div class= "container">
+
+    <div class="box">
+        <div class="box-title">Select Class</div>
+        <div class="field">
+            <label>Class</label>
+            <select id="classSelect"><option value="">Select Class</option></select>
+        </div>
+        <div id="msgBox" class="msg"></div>
+    </div>
+
+    <div class="box">
+        <div class="box-title">Timetable Grid</div>
+        <div style="overflow-x:auto;">
+            <table id="timetableGrid">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>09:30-10:20</th>
+                        <th>10:20-11:10</th>
+                        <th>11:10-12:00</th>
+                        <th>12:00-12:50</th>
+                        <th>12:50-01:30</th>
+                        <th>01:30-02:20</th>
+                        <th>02:20-03:10</th>
+                        <th>03:10-04:00</th>
+                        <th>04:00-04:50</th>
+                    </tr>
+                </thead>
+                <tbody id="gridBody">
+                    <tr><td colspan="10" style="padding:30px;color:#999;">Select class to view grid</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="box-title">Class Counsellor</div>
+        <table id="counsellorTable">
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Sub Code</th>
+                    <th>Subject Name</th>
+                    <th>Lectures/Labs</th>
+                    <th>Faculty Name</th>
+                </tr>
+            </thead>
+            <tbody id="counsellorBody">
+                <tr><td colspan="5" style="padding:15px;color:#999;">Select class to view</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div class="fixed-buttons">
+    <button type="button" class="fixed-btn-reset" onclick="resetGrid()">Reset</button>
+    <button type="button" class="fixed-btn-save" onclick="savePendingEntries()">Save</button>
+</div>
+
+<!-- ENTRY MODAL -->
+<div class="modal-overlay" id="entryModal">
+    <div class="modal">
+        <div class="modal-title" id="entryModalTitle">Add Entry</div>
+
+        <div class="modal-field">
+            <label>
+                <input type="checkbox" id="modalIsLab" onchange="toggleLabFields()" />
+                Is this a Lab? (2 groups)
+            </label>
+        </div>
+
+        <div class="modal-field" id="slotsField" style="display:none;">
+            <label>Number of Slots (how many cells to merge)</label>
+            <select id="modalSlots">
+                <option value="1">1 Slot</option>
+                <option value="2" selected>2 Slots</option>
+                <option value="3">3 Slots</option>
+            </select> 
+        </div>
+
+        <div id="normalFields">
+            <div class="modal-field">
+                <label>Subject</label>
+                <select id="modalSubject"><option value="">Select Subject</option></select>
+            </div>
+            <div class="modal-field">
+                <label>Faculty (Optional)</label>
+                <select id="modalFaculty"><option value="">Select Faculty</option></select>
+            </div>
+        </div>
+
+        <div id="labFields" style="display:none;">
+            <div class="lab-section">
+                <div class="lab-section-title">Group 1 (G1)</div>
+                <div class="modal-field">
+                    <label>Subject</label>
+                    <select id="lab1Subject"><option value="">Select Subject</option></select>
+                </div>
+                <div class="modal-field">
+                    <label>Faculty</label>
+                    <select id="lab1Faculty"><option value="">Select Faculty</option></select>
+                </div>
+                <div class="modal-field">
+                    <label>Room</label>
+                    <input type="text" id="lab1Room" placeholder="e.g. F-208" />
+                </div>
+            </div>
+
+            <div class="lab-section">
+                <div class="lab-section-title">Group 2 (G2)</div>
+                <div class="modal-field">
+                    <label>Subject</label>
+                    <select id="lab2Subject"><option value="">Select Subject</option></select>
+                </div>
+                <div class="modal-field">
+                    <label>Faculty</label>
+                    <select id="lab2Faculty"><option value="">Select Faculty</option></select>
+                </div>
+                <div class="modal-field">
+                    <label>Room</label>
+                    <input type="text" id="lab2Room" placeholder="e.g. F-207" />
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" id="modalEditId" />
+        <input type="hidden" id="modalDay" />
+        <input type="hidden" id="modalSlot" />
+
+        <div class="modal-buttons">
+            <button type="button" class="btn-secondary" onclick="closeEntryModal()">Cancel</button>
+            <button type="button" class="btn-primary" onclick="applyEntry()">Apply</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const classSelect = document.getElementById("classSelect");
+    const gridBody = document.getElementById("gridBody");
+    const counsellorBody = document.getElementById("counsellorBody");
+    const msgBox = document.getElementById("msgBox");
+
+    const entryModal = document.getElementById("entryModal");
+
+    const modalIsLab = document.getElementById("modalIsLab");
+    const modalSlots = document.getElementById("modalSlots");
+    const slotsField = document.getElementById("slotsField");
+    const normalFields = document.getElementById("normalFields");
+    const labFields = document.getElementById("labFields");
+
+    const modalSubject = document.getElementById("modalSubject");
+    const modalFaculty = document.getElementById("modalFaculty");
+
+    const lab1Subject = document.getElementById("lab1Subject");
+    const lab1Faculty = document.getElementById("lab1Faculty");
+    const lab1Room = document.getElementById("lab1Room");
+    const lab2Subject = document.getElementById("lab2Subject");
+    const lab2Faculty = document.getElementById("lab2Faculty");
+    const lab2Room = document.getElementById("lab2Room");
+
+    const modalEditId = document.getElementById("modalEditId");
+    const modalDay = document.getElementById("modalDay");
+    const modalSlot = document.getElementById("modalSlot");
+
+    const timeSlots = [
+        { id: 1, time: "09:30-10:20" },
+        { id: 3, time: "10:20-11:10" },
+        { id: 4, time: "11:10-12:00" },
+        { id: 2, time: "12:00-12:50" },
+        { id: 5, time: "01:30-02:20" },
+        { id: 6, time: "02:20-03:10" },
+        { id: 7, time: "03:10-04:00" },
+        { id: 8, time: "04:00-04:50" }
+    ];
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    let currentClassId = null;
+    let gridData = {};
+    let pendingChanges = {};
+    let dbMappings = [];       // DB se aaye mappings
+    let allSubjects = [];
+    let allFaculties = [];
+
+    function showMsg(text, isSuccess) {
+        msgBox.textContent = text;
+        msgBox.className = "msg " + (isSuccess ? "msg-success" : "msg-error");
+        msgBox.style.display = "block";
+        setTimeout(() => { msgBox.style.display = "none"; }, 4000);
+    }
+
+    function loadClasses() {
+        fetch("/api/academic-classes/all").then(r => r.json()).then(data => {
+            classSelect.innerHTML = '<option value="">Select Class</option>';
+            data.forEach(c => {
+                const label = c.departmentName + " - " + c.courseName + " - " +
+                              c.branchName + " - Sem " + c.semester + " - Sec " + c.section;
+                classSelect.innerHTML += `<option value="${c.classId}">${label}</option>`;
+            });
+        });
+    }
+
+    function loadDropdowns() {
+        fetch("/api/faculty-list").then(r => r.json()).then(data => {
+            allFaculties = data;
+            const opts = '<option value="">Select Faculty</option>' +
+                data.map(f => `<option value="${f.id}">${f.name} (${f.code})</option>`).join("");
+            modalFaculty.innerHTML = opts;
+            lab1Faculty.innerHTML = opts;
+            lab2Faculty.innerHTML = opts;
+        });
+
+        fetch("/api/subjects").then(r => r.json()).then(data => {
+            allSubjects = data;
+            const opts = '<option value="">Select Subject</option>' +
+                data.map(s => `<option value="${s.id}">${s.code} - ${s.name}</option>`).join("");
+            modalSubject.innerHTML = opts;
+            lab1Subject.innerHTML = opts;
+            lab2Subject.innerHTML = opts;
+        });
+    }
+
+    loadClasses();
+    loadDropdowns();
+
+    classSelect.addEventListener("change", function() {
+        if (!this.value) { currentClassId = null; return; }
+        currentClassId = parseInt(this.value);
+        pendingChanges = {};
+        loadGrid();
+        loadCounsellor();
+    });
+
+    function loadGrid() {
+        if (!currentClassId) return;
+        fetch("/api/timetable/all/" + currentClassId).then(r => r.json()).then(entries => {
+            gridData = {};
+            entries.forEach(e => {
+                if (!e.day || !e.timeSlot) return;
+                const key = e.day + "_" + e.timeSlot.id;
+                if (!gridData[key]) gridData[key] = [];
+                gridData[key].push(e);
+            });
+            renderGrid();
+        });
+    }
+
+    function loadCounsellor() {
+        if (!currentClassId) return;
+        fetch("/api/subject-class-mappings/class/" + currentClassId)
+            .then(r => r.json())
+            .then(mappings => {
+                dbMappings = mappings || [];
+                renderCounsellor();
+            });
+    }
+
+    function renderCounsellor() {
+        // Combine DB mappings + pending
+        const combined = [];
+
+        // 1. DB mappings
+        dbMappings.forEach(m => {
+            combined.push({
+                subject: m.subject,
+                faculty: m.faculty,
+                lectures: m.lectures || 0,
+                fromPending: false
+            });
+        });
+
+        // 2. Pending entries → count per subject+faculty
+        const pendingCount = {};
+        Object.keys(pendingChanges).forEach(key => {
+            const change = pendingChanges[key];
+            if (change.skip) return;
+            (change.entries || []).forEach(e => {
+                if (!e.subject) return;
+                const sig = (e.subject.id || "x") + "-" + (e.faculty ? e.faculty.id : "x");
+                if (!pendingCount[sig]) {
+                    pendingCount[sig] = {
+                        subject: e.subject,
+                        faculty: e.faculty,
+                        count: 0
+                    };
+                }
+                pendingCount[sig].count++;
+            });
+        });
+
+        Object.values(pendingCount).forEach(p => {
+            combined.push({
+                subject: p.subject,
+                faculty: p.faculty,
+                lectures: p.count,
+                fromPending: true
+            });
+        });
+
+        // Render
+        counsellorBody.innerHTML = "";
+        if (combined.length === 0) {
+            counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;color:#999;">No data yet</td></tr>';
+            return;
+        }
+
+        let totalLectures = 0;
+        combined.forEach((row, index) => {
+            const sub = row.subject;
+            const fac = row.faculty;
+            const code = sub ? (sub.universityCode || sub.code) : "";
+            const name = sub ? sub.name : "";
+            const facultyName = fac ? (fac.name + " (" + fac.code + ")") : "-";
+            const lectures = row.lectures;
+            totalLectures += lectures;
+
+            const tr = document.createElement("tr");
+            if (row.fromPending) tr.className = "pending-row";
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${code}</td>
+                <td style="text-align:left;">${name}</td>
+                <td>${lectures}</td>
+                <td>${facultyName}</td>
+            `;
+            counsellorBody.appendChild(tr);
+        });
+
+        const totalTr = document.createElement("tr");
+        totalTr.className = "total-row";
+        totalTr.innerHTML = `
+            <td colspan="3"></td>
+            <td>${totalLectures}</td>
+            <td></td>
+        `;
+        counsellorBody.appendChild(totalTr);
+    }
+
+    function renderGrid() {
+        gridBody.innerHTML = "";
+        const LUNCH_INDEX = 4;
+
+        days.forEach(day => {
+            const tr = document.createElement("tr");
+            const dayTd = document.createElement("td");
+            dayTd.className = "day-col";
+            dayTd.textContent = day;
+            tr.appendChild(dayTd);
+
+            let i = 0;
+            while (i < timeSlots.length) {
+                if (day === "Monday" && i === LUNCH_INDEX) {
+                    const lunch = document.createElement("td");
+                    lunch.className = "lunch-cell";
+                    lunch.rowSpan = 6;
+                    lunch.textContent = "LUNCH";
+                    tr.appendChild(lunch);
+                }
+
+                const slot = timeSlots[i];
+                const key = day + "_" + slot.id;
+                const pending = pendingChanges[key];
+
+                let entries = [];
+                let mergeSpan = 1;
+                let isLabCell = false;
+                let isPendingCell = false;
+
+                if (pending && pending.skip) {
+                    // Skip — pehle wale cell ne span kar liya
+                    i++;
+                    continue;
+                }
+
+                if (pending && pending.entries && pending.entries.length > 0) {
+                    entries = pending.entries;
+                    mergeSpan = pending.span || 1;
+                    isLabCell = pending.isLab;
+                    isPendingCell = true;
+                } else {
+                    entries = gridData[key] || [];
+                    if (entries.length >= 2 && entries.some(e => e.groupCode)) {
+                        isLabCell = true;
+                    }
+                }
+
+                const td = document.createElement("td");
+                td.className = "slot-cell";
+
+                if (entries.length > 0) {
+                    const firstColor = (entries[0].subject && entries[0].subject.color) ?
+                                       entries[0].subject.color : "#FFFFFF";
+                    td.style.backgroundColor = firstColor;
+
+                    const content = document.createElement("div");
+                    content.className = "cell-content";
+
+                    if (isLabCell && entries.length >= 2) {
+                        let html = "";
+                        entries.forEach(e => {
+                            html += '<div class="lab-entry-row">';
+                            html += '<span class="lab-fac">[' + (e.faculty ? e.faculty.code : "") + ']</span> ';
+                            html += '<span class="lab-sub">[' + (e.subject ? e.subject.code : "");
+                            if (e.groupCode) html += "-" + e.groupCode;
+                            html += ']</span>';
+                            if (e.labRoom) html += '<br><span class="lab-room">[' + e.labRoom + ']</span>';
+                            html += '</div>';
+                        });
+                        content.innerHTML = html;
+                        if (entries.length >= 2) {
+                            const c1 = entries[0].subject && entries[0].subject.color ? entries[0].subject.color : "#FFF";
+                            const c2 = entries[1].subject && entries[1].subject.color ? entries[1].subject.color : "#FFF";
+                            td.style.background = "linear-gradient(to bottom, " + c1 + " 50%, " + c2 + " 50%)";
+                        }
+                    } else {
+                        let html = "";
+                        entries.forEach(e => {
+                            html += `<div class="cell-subject">${e.subject ? e.subject.code : ""}</div>`;
+                            html += `<div class="cell-faculty">${e.faculty ? e.faculty.code : ""}</div>`;
+                        });
+                        content.innerHTML = html;
+                    }
+
+                    td.appendChild(content);
+
+                    if (mergeSpan > 1) {
+                        td.colSpan = mergeSpan;
+                    }
+
+                    // Delete button — for both DB and pending
+                    const del = document.createElement("button");
+                    del.className = "cell-delete";
+                    del.textContent = "×";
+                    del.onclick = function(ev) {
+                        ev.stopPropagation();
+                        if (isPendingCell) {
+                            deletePendingCell(day, slot.id, mergeSpan);
+                        } else {
+                            deleteEntry(entries);
+                        }
+                    };
+                    td.appendChild(del);
+
+                    td.onclick = function() { openEditModal(day, slot.id, entries, mergeSpan, isLabCell); };
+                } else {
+                    td.innerHTML = '<div class="cell-empty">+</div>';
+                    td.onclick = function() { openAddEntryModal(day, slot.id); };
+                }
+
+                tr.appendChild(td);
+                i += mergeSpan;
+            }
+            gridBody.appendChild(tr);
+        });
+    }
+
+    function deletePendingCell(day, slotId, span) {
+        if (!confirm("Remove this pending entry?")) return;
+        const key = day + "_" + slotId;
+        delete pendingChanges[key];
+        // Remove skip entries added by this span
+        for (let s = 1; s < span; s++) {
+            const nextIdx = timeSlots.findIndex(t => t.id === parseInt(slotId)) + s;
+            if (nextIdx < timeSlots.length) {
+                const nextKey = day + "_" + timeSlots[nextIdx].id;
+                if (pendingChanges[nextKey] && pendingChanges[nextKey].skip) {
+                    delete pendingChanges[nextKey];
+                }
+            }
+        }
+        renderGrid();
+        renderCounsellor();
+        showMsg("Pending entry removed", true);
+    }
+
+    function getSlotTime(id) {
+        const s = timeSlots.find(t => t.id === parseInt(id));
+        return s ? s.time : "";
+    }
+
+    function toggleLabFields() {
+        if (modalIsLab.checked) {
+            labFields.style.display = "block";
+            normalFields.style.display = "none";
+            slotsField.style.display = "block";
+        } else {
+            labFields.style.display = "none";
+            normalFields.style.display = "block";
+            slotsField.style.display = "none";
+        }
+    }
+
+    function openAddEntryModal(day, slotId) {
+        if (!currentClassId) { showMsg("Please select class first", false); return; }
+        document.getElementById("entryModalTitle").textContent = "Add Entry — " + day + " " + getSlotTime(slotId);
+        modalEditId.value = "";
+        modalIsLab.checked = false;
+        modalSlots.value = "2";
+        modalSubject.value = "";
+        modalFaculty.value = "";
+        lab1Subject.value = ""; lab1Faculty.value = ""; lab1Room.value = "";
+        lab2Subject.value = ""; lab2Faculty.value = ""; lab2Room.value = "";
+        modalDay.value = day;
+        modalSlot.value = slotId;
+        toggleLabFields();
+        entryModal.classList.add("active");
+    }
+
+    function openEditModal(day, slotId, entries, span, isLab) {
+        document.getElementById("entryModalTitle").textContent = "Edit Entry — " + day + " " + getSlotTime(slotId);
+        modalDay.value = day;
+        modalSlot.value = slotId;
+        modalIsLab.checked = isLab;
+        modalSlots.value = span || 1;
+
+        if (isLab && entries.length >= 2) {
+            const e1 = entries.find(e => e.groupCode === "G1") || entries[0];
+            const e2 = entries.find(e => e.groupCode === "G2") || entries[1];
+            if (e1) {
+                modalEditId.value = e1.id || "";
+                lab1Subject.value = e1.subject ? e1.subject.id : "";
+                lab1Faculty.value = e1.faculty ? e1.faculty.id : "";
+                lab1Room.value = e1.labRoom || "";
+            }
+            if (e2) {
+                lab2Subject.value = e2.subject ? e2.subject.id : "";
+                lab2Faculty.value = e2.faculty ? e2.faculty.id : "";
+                lab2Room.value = e2.labRoom || "";
+            }
+        } else if (entries.length > 0) {
+            const e = entries[0];
+            modalEditId.value = e.id || "";
+            modalSubject.value = e.subject ? e.subject.id : "";
+            modalFaculty.value = e.faculty ? e.faculty.id : "";
+        }
+
+        toggleLabFields();
+        entryModal.classList.add("active");
+    }
+
+    function closeEntryModal() {
+        entryModal.classList.remove("active");
+    }
+
+    entryModal.addEventListener("click", function(ev) {
+        if (ev.target === entryModal) closeEntryModal();
+    });
+
+    function applyEntry() {
+        const isLab = modalIsLab.checked;
+        const span = isLab ? parseInt(modalSlots.value) : 1;
+
+        const key = modalDay.value + "_" + modalSlot.value;
+
+        if (isLab) {
+            const sub1 = allSubjects.find(s => s.id === parseInt(lab1Subject.value));
+            const fac1 = allFaculties.find(f => f.id === parseInt(lab1Faculty.value));
+            const sub2 = allSubjects.find(s => s.id === parseInt(lab2Subject.value));
+            const fac2 = allFaculties.find(f => f.id === parseInt(lab2Faculty.value));
+
+            if (!sub1) { showMsg("Please select G1 subject", false); return; }
+
+            const entries = [{
+                id: null,
+                day: modalDay.value,
+                timeSlot: { id: parseInt(modalSlot.value) },
+                subject: sub1,
+                faculty: fac1,
+                groupCode: "G1",
+                labRoom: lab1Room.value || null
+            }];
+
+            if (sub2) {
+                entries.push({
+                    id: null,
+                    day: modalDay.value,
+                    timeSlot: { id: parseInt(modalSlot.value) },
+                    subject: sub2,
+                    faculty: fac2,
+                    groupCode: "G2",
+                    labRoom: lab2Room.value || null
+                });
+            }
+
+            pendingChanges[key] = {
+                entries: entries,
+                span: span,
+                isLab: true
+            };
+
+            for (let s = 1; s < span; s++) {
+                const nextIdx = timeSlots.findIndex(t => t.id === parseInt(modalSlot.value)) + s;
+                if (nextIdx < timeSlots.length) {
+                    const nextKey = modalDay.value + "_" + timeSlots[nextIdx].id;
+                    pendingChanges[nextKey] = { skip: true, entries: [] };
+                }
+            }
+        } else {
+            if (!modalSubject.value) { showMsg("Please select subject", false); return; }
+            const sub = allSubjects.find(s => s.id === parseInt(modalSubject.value));
+            const fac = modalFaculty.value ? allFaculties.find(f => f.id === parseInt(modalFaculty.value)) : null;
+
+            pendingChanges[key] = {
+                entries: [{
+                    id: modalEditId.value || null,
+                    day: modalDay.value,
+                    timeSlot: { id: parseInt(modalSlot.value) },
+                    subject: sub,
+                    faculty: fac,
+                    groupCode: null,
+                    labRoom: null
+                }],
+                span: 1,
+                isLab: false
+            };
+        }
+
+        closeEntryModal();
+        renderGrid();
+        renderCounsellor();
+        showMsg("Applied. Click Save to commit.", true);
+    }
+
+    function savePendingEntries() {
+        const keys = Object.keys(pendingChanges).filter(k => !pendingChanges[k].skip);
+        if (keys.length === 0) { showMsg("No pending changes", false); return; }
+        if (!currentClassId) { showMsg("Please select class first", false); return; }
+
+        let allRequests = [];
+
+        keys.forEach(key => {
+            const change = pendingChanges[key];
+            change.entries.forEach(e => {
+                const body = new URLSearchParams();
+                body.append("classId", currentClassId);
+                body.append("day", e.day);
+                body.append("timeSlotId", e.timeSlot.id);
+                body.append("subjectId", e.subject.id);
+                if (e.faculty) body.append("facultyId", e.faculty.id);
+                if (e.groupCode) body.append("groupCode", e.groupCode);
+                if (e.labRoom) body.append("labRoom", e.labRoom);
+
+                const url = e.id
+                    ? "/api/timetable/update/" + e.id + "?" + body.toString()
+                    : "/api/timetable/save-v2";
+                const method = e.id ? "PUT" : "POST";
+
+                allRequests.push(
+                    fetch(url, {
+                        method: method,
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: e.id ? null : body
+                    }).then(r => r.text())
+                );
+            });
+        });
+
+        Promise.all(allRequests).then(results => {
+            const allSuccess = results.every(r => r.toLowerCase().includes("success"));
+            showMsg(allSuccess ? "All entries saved" : "Some entries failed", allSuccess);
+            pendingChanges = {};
+            loadGrid();
+            loadCounsellor();
+        });
+    }
+
+    function resetGrid() {
+        pendingChanges = {};
+        if (currentClassId) {
+            loadGrid();
+            loadCounsellor();
+        }
+        showMsg("Reset to DB state", true);
+    }
+
+    function deleteEntry(entries) {
+        if (!confirm("Delete this entry?")) return;
+        let deletes = entries.filter(e => e.id).map(e =>
+            fetch("/api/timetable/delete/" + e.id, { method: "DELETE" }).then(r => r.text())
+        );
+        Promise.all(deletes).then(() => {
+            showMsg("Deleted", true);
+            loadGrid();
+            loadCounsellor();
+        });
+    }
+</script>
+
+</body>
+</html>

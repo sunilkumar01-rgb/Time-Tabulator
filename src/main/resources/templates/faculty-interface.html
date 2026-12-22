@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSE · Leave, Extra & Exchange Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Poppins', 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            padding: 20px;
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        .admin-nav {
+            max-width: 1400px;
+            margin: 0 auto 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: white;
+            border-radius: 60px;
+            padding: 8px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            color: #0f172a;
+        }
+        .nav-btn.exchange-btn:hover, .nav-btn.exchange-btn.active {
+            background: linear-gradient(135deg, #facc15, #f59e0b) !important;
+            color: #0f172a !important;
+        }
+        .profile-section {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 200;
+        }
+        .profile-btn {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border: none;
+            color: #0f172a;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .profile-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+        .profile-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 16px;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: white;
+            border-radius: 16px;
+            min-width: 240px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+            z-index: 9999;
+            overflow: hidden;
+            padding: 0;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .profile-dropdown.show {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .dropdown-header {
+            padding: 14px 20px 12px;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+        }
+        .dropdown-header .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #facc15;
+        }
+        .dropdown-header .email {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .dropdown-menu {
+            padding: 6px 0;
+            background: white;
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+        .dropdown-item:hover {
+            background: #f1f5f9;
+        }
+        .dropdown-item i {
+            width: 18px;
+            color: #f59e0b;
+            font-size: 14px;
+        }
+        .dropdown-item.logout-item {
+            color: #dc2626;
+            border-top: 1px solid #f1f5f9;
+            margin-top: 4px;
+            padding-top: 10px;
+        }
+        .dropdown-item.logout-item i {
+            color: #dc2626;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .header h1 {
+            color: #facc15;
+            font-size: 28px;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(250, 204, 21, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        .header h2 {
+            color: #e2e8f0;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: 4px;
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid rgba(245, 158, 11, 0.3);
+            padding-top: 10px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        /* Hide the outer CSE Management header in Personal Timetable */
+        .container.personal-view > .management-header {
+            display: none !important;
+        }
+        .panel { display: none !important; padding: 25px; }
+        .panel.active { display: block !important; }
+        .panel.active { display: block; }
+        .timetable-section { overflow-x: auto; }
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 1100px;
+        }
+        .timetable th, .timetable td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 6px;
+            text-align: center;
+            position: relative;
+        }
+        .timetable th {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            color: white;
+        }
+        .day-col {
+            background: linear-gradient(135deg, #facc15, #f59e0b) !important;
+            font-weight: 800;
+            cursor: default !important;
+            color: #0f172a !important;
+        }
+        .timetable td {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .timetable td:hover {
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .bg-oopj { background-color: #FFF2CC !important; color: #1e293b; }
+        .bg-tafl { background-color: #FCE4D6 !important; color: #1e293b; }
+        .bg-os { background-color: #CCEEFF !important; color: #1e293b; }
+        .bg-uhvp { background-color: #F4CCCC !important; color: #1e293b; }
+        .bg-cys { background-color: #D9EAD3 !important; color: #1e293b; }
+        .bg-dsj { background-color: #FFFFFF !important; color: #1e293b; }
+        .bg-maths { background-color: #E2E3E5 !important; color: #1e293b; }
+        .bg-lunch { background-color: #FFEBCC !important; color: #1e293b; cursor: default !important; }
+        .bg-default { background-color: #EFF3F5 !important; color: #1e293b; }
+        .subject-teacher-box { display: flex; flex-direction: column; gap: 5px; text-align: left; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.25s ease;
+        }
+        .modal-overlay.show {
+            display: flex !important;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            color: #1e293b;
+            padding: 30px 35px;
+            border-radius: 20px;
+            max-width: 420px;
+            width: 95%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalPop 0.25s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-content h3 {
+            color: #0f172a;
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        .modal-content label {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1e293b;
+            transition: border-color 0.3s;
+            font-size: 14px;
+        }
+        .modal-content input:focus {
+            border-color: #f59e0b;
+            outline: none;
+            background: white;
+        }
+        .modal-content .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+        .modal-content .btn-group .save-btn {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            color: #0f172a;
+            flex: 1;
+            transition: all 0.3s;
+        }
+        .modal-content .btn-group .save-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+        .modal-content .btn-group .cancel-btn {
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            color: #64748b;
+            flex: 1;
+            transition: all 0.3s;
+        }
+        .modal-content .btn-group .cancel-btn:hover {
+            background: #e2e8f0;
+        }
+        .modal-content .password-field {
+            position: relative;
+        }
+        .modal-content .password-field input {
+            padding-right: 44px;
+        }
+        .modal-content .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 18px;
+        }
+        .modal-content .password-toggle:hover {
+            color: #64748b;
+        }
+        .modal-content select, .modal-content textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1e293b;
+            transition: border-color 0.3s;
+            font-size: 14px;
+        }
+        .modal-content select:focus, .modal-content textarea:focus {
+            border-color: #f59e0b;
+            outline: none;
+        }
+        .modal-content textarea {
+            resize: vertical;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 13px;
+            z-index: 999999;
+            animation: fadeInOut 2.8s ease forwards;
+            max-width: 320px;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+        .leave-card, .extra-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f59e0b;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .leave-card.approved, .extra-card.approved { border-left-color: #10b981; }
+        .leave-card.rejected, .extra-card.rejected { border-left-color: #ef4444; }
+        .leave-card.incoming { border-left-color: #3b82f6; }
+        .leave-card.outgoing { border-left-color: #f59e0b; }
+        .extra-card.incoming { border-left-color: #3b82f6; }
+        .extra-card.outgoing { border-left-color: #f59e0b; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; display: inline-block; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-approved { background: #dcfce7; color: #15803d; }
+        .status-rejected { background: #fee2e2; color: #dc2626; }
+        .notif-card {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-left: 4px solid #8b5cf6;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .notif-card.incoming { border-left-color: #3b82f6; }
+        .notif-card.outgoing { border-left-color: #f59e0b; }
+        .badge-pending-exchange { background: #f97316; color: white; padding: 2px 10px; border-radius: 30px; font-size: 10px; }
+        .request-type-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .request-type-badge.outgoing { background: #fef3c7; color: #92400e; }
+        .request-type-badge.incoming { background: #dbeafe; color: #1e40af; }
+        .exchange-status {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .exchange-status.pending { background: #fef3c7; color: #92400e; }
+        .exchange-status.accepted { background: #dcfce7; color: #15803d; }
+        .exchange-status.rejected { background: #fee2e2; color: #dc2626; }
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 15px 0 10px;
+            padding: 8px 15px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        .section-title.incoming-title { background: rgba(59, 130, 246, 0.1); color: #1e40af; border-left: 3px solid #3b82f6; }
+        .section-title.outgoing-title { background: rgba(245, 158, 11, 0.1); color: #92400e; border-left: 3px solid #f59e0b; }
+        .history-title { background: rgba(148, 163, 184, 0.1); color: #64748b; border-left: 3px solid #94a3b8; }
+        .save-btn, .reject-btn, .approve-btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .save-btn { background: linear-gradient(135deg, #facc15, #f59e0b); color: #0f172a; }
+        .reject-btn { background: #ef4444; color: white; }
+        .approve-btn { background: #3b82f6; color: white; }
+        .save-btn:hover, .approve-btn:hover { transform: scale(1.05); }
+        .reject-btn:hover { transform: scale(1.05); }
+
+        .context-menu {
+            display: none;
+            position: fixed;
+            background: white;
+            border-radius: 12px;
+            padding: 5px 0;
+            min-width: 150px;
+            z-index: 300000;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .context-menu-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #1e293b;
+            font-size: 13px;
+            transition: background 0.2s;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+        .context-menu-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .context-menu-item.leave-item { color: #f59e0b; }
+        .context-menu-item.extra-item { color: #10b981; }
+        .context-menu-item.exchange-item { color: #8b5cf6; }
+        .context-menu-divider {
+            height: 1px;
+            background: rgba(0,0,0,0.1);
+            margin: 5px 10px;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            align-items: flex-end;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-group label i {
+            color: #f59e0b;
+            font-size: 14px;
+            width: 16px;
+        }
+        .filter-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f172a;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='%2364748b' d='M7 10L1 4h12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+        .filter-group select:hover { border-color: #facc15; }
+        .filter-group select:focus {
+            outline: none;
+            border-color: #facc15;
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.15);
+        }
+        .filter-group select:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .view-btn {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+            color: #0f172a;
+            min-height: 48px;
+            white-space: nowrap;
+            width: 100%;
+        }
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(250, 204, 21, 0.35);
+        }
+        .selected-values {
+            margin-top: 18px;
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 25px;
+            align-items: center;
+        }
+        .selected-values .label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .selected-values .value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f172a;
+            background: white;
+            padding: 3px 14px;
+            border-radius: 30px;
+            border: 1px solid #e2e8f0;
+        }
+        .selected-values .value.highlight {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        @media (max-width: 768px) {
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+            .filter-group:last-child { grid-column: span 2; }
+            .view-btn { width: 100%; }
+            .header h1 { font-size: 18px; }
+            .filter-section { padding: 18px; }
+            .selected-values { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .modal-content { max-width: 95%; margin: 10px; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .filter-grid { grid-template-columns: 1fr; }
+            .filter-group:last-child { grid-column: span 1; }
+            .filter-group select { padding: 10px 14px; font-size: 13px; }
+            .view-btn { padding: 10px 20px; font-size: 13px; }
+        }
+    
+        /* ==================== PERSONAL TIMETABLE ==================== */
+        .personal-timetable-panel {
+            padding: 0;
+            overflow: hidden;
+        }
+        
+    /* ----- reset & base – same flavour as CSE management ----- */
+    .personal-timetable-panel * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Poppins', 'Segoe UI', sans-serif;
+    }
+
+    .personal-timetable-panel body {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      padding: 30px 20px;
+      min-height: 100vh;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .personal-timetable-panel .timetable-wrapper {
+      max-width: 1400px;
+      width: 100%;
+      background: white;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    /* ----- header – gradient dark + yellow accent (exactly as original) ----- */
+    .personal-timetable-panel .header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      padding: 20px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .personal-timetable-panel .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .personal-timetable-panel .header h1 {
+      color: #facc15;
+      font-size: 26px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 10px rgba(250, 204, 21, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+    .personal-timetable-panel .header h2 {
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid rgba(245, 158, 11, 0.3);
+      padding-top: 10px;
+      margin-top: 8px;
+      display: inline-block;
+    }
+
+    /* ----- table container – clean padding ----- */
+    .personal-timetable-panel .timetable-container {
+      padding: 25px 25px 30px;
+      overflow-x: auto;
+    }
+
+    /* ----- table – same border & cell style as original (but theme aligned) ----- */
+    .personal-timetable-panel table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.5px solid #334155;
+      font-size: 13px;
+      background: white;
+      min-width: 900px;
+    }
+
+    .personal-timetable-panel th, .personal-timetable-panel td {
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      vertical-align: middle;
+      padding: 6px 4px;
+      height: 60px;
+      word-wrap: break-word;
+    }
+
+    /* ----- header cells – golden gradient (like .timetable th) ----- */
+    .personal-timetable-panel .department {
+      background: linear-gradient(135deg, #0f172a, #1e293b) !important;
+      color: #facc15 !important;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      height: 50px;
+      border-color: #334155;
+    }
+
+    /* sub-header rows – dark with gold accents */
+    .personal-timetable-panel .sub-header {
+      background: #1e293b;
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 12px;
+      border-color: #334155;
+    }
+    .personal-timetable-panel .sub-header td, .sub-header th {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+      padding: 6px 8px;
+      height: 34px;
+    }
+    .personal-timetable-panel .sub-header .gold-label {
+      color: #facc15;
+      font-weight: 700;
+    }
+
+    /* time header – golden gradient (exactly like .timetable th) */
+    .personal-timetable-panel .time-header {
+      background: linear-gradient(135deg, #f59e0b, #f97316) !important;
+      color: white !important;
+      font-weight: 700;
+      font-size: 12px;
+      height: 38px;
+      border-color: #e2e8f0;
+    }
+
+    /* day column – yellow gradient (same as .day-col) */
+    .personal-timetable-panel .day-col {
+      background: linear-gradient(135deg, #facc15, #f59e0b) !important;
+      color: #0f172a !important;
+      font-weight: 800;
+      font-size: 14px;
+      width: 70px;
+      border-color: #e2e8f0;
+    }
+
+    /* ----- class cells – keep clean, with subtle hover (like original) ----- */
+    .personal-timetable-panel .class-cell {
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 500;
+      background-color: #f8fafc;
+      transition: background 0.2s;
+    }
+    .personal-timetable-panel .class-cell:hover {
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .personal-timetable-panel .subject {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .personal-timetable-panel .room {
+      font-weight: 400;
+      color: #475569;
+      font-size: 12px;
+    }
+
+    /* ----- lunch – vertical, same as original but with yellow bg ----- */
+    .personal-timetable-panel .lunch {
+      background: #FFEBCC !important;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 14px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      letter-spacing: 1px;
+      border-color: #e2e8f0;
+    }
+
+    /* empty cells – light grey (like .bg-default) */
+    .personal-timetable-panel .empty {
+      background: #EFF3F5 !important;
+    }
+
+    /* saturday row – soft dark */
+    .personal-timetable-panel .saturday {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #475569;
+      height: 40px;
+      padding-left: 12px;
+      text-align: left;
+      border-color: #e2e8f0;
+    }
+
+    /* small badge / accent (optional) */
+    .personal-timetable-panel .badge-gold {
+      background: #facc15;
+      color: #0f172a;
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-block;
+      margin-left: 6px;
+    }
+
+    /* responsive touches */
+    @media (max-width: 768px) {
+      .personal-timetable-panel .header h1 { font-size: 18px; }
+      .personal-timetable-panel .header h2 { font-size: 13px; letter-spacing: 2px; }
+      .personal-timetable-panel table { font-size: 11px; min-width: 700px; }
+      .personal-timetable-panel th, .personal-timetable-panel td { padding: 4px 2px; height: 50px; }
+    }
+    @media print {
+      .personal-timetable-panel body { background: white; padding: 10px; }
+      .personal-timetable-panel .timetable-wrapper { box-shadow: none; border: 1px solid #ccc; }
+    }
+  
+
+    </style>
+</head>
+<body>
+    <div class="admin-nav">
+        <button class="nav-btn active" onclick="switchPanel('personalTimetable', this)"><i class="fas fa-user-clock"></i> My Personal Timetable</button>
+<button class="nav-btn" onclick="switchPanel('timetable', this)"><i class="fas fa-calendar-alt"></i> Timetable</button>
+        <button class="nav-btn" onclick="switchPanel('leave', this)"><i class="fas fa-paper-plane"></i> Leave Requests</button>
+        <button class="nav-btn" onclick="switchPanel('extra', this)"><i class="fas fa-plus-circle"></i> Extra Requests</button>
+        <button class="nav-btn exchange-btn" onclick="switchPanel('exchangeNotifications', this)" style="background:#facc1533;"><i class="fas fa-exchange-alt"></i> Exchanges</button>
+        
+        <div class="profile-section">
+            <button class="profile-btn" onclick="toggleProfileDropdown()">
+                <span class="profile-avatar"><i class="fas fa-user"></i></span>
+                Profile
+                <i class="fas fa-chevron-down" style="font-size:12px; margin-left:4px;"></i>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="dropdown-header">
+                    <div class="name" id="dropdownName">Amol Sharma</div>
+                    <div class="email" id="dropdownEmail">amol.sharma@cse.edu</div>
+                </div>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" onclick="openEditProfile()">
+                        <i class="fas fa-user-edit"></i> Edit Profile
+                    </button>
+                    <button class="dropdown-item" onclick="openChangePassword()">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                    <button class="dropdown-item logout-item" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container personal-view">
+        <div class="header management-header">
+            <h1><i class="fas fa-graduation-cap" style="color:#facc15; margin-right:10px;"></i>DEPARTMENT OF CSE</h1>
+            <h2>LEAVE, EXTRA & EXCHANGE MANAGEMENT</h2>
+        </div>
+
+        <div id="personalTimetablePanel" class="panel active personal-timetable-panel"><div class="timetable-wrapper">
+
+  <!-- ===== HEADER – exactly matching the CSE management theme ===== -->
+  <div class="header">
+    <h1><i class="fas fa-graduation-cap" style="color:#facc15; margin-right:10px;"></i>DEPARTMENT OF COMPUTER SCIENCE &amp; ENGINEERING</h1>
+    <h2>ACADEMIC TIMETABLE · 2026-2027 (ODD SEMESTER)</h2>
+  </div>
+
+  <!-- ===== TIMETABLE ===== -->
+  <div class="timetable-container">
+    <table>
+      <!-- sub-header row 1: branch, semester, name -->
+      <tr class="sub-header">
+        <td colspan="2" style="text-align:left; padding-left:12px;">
+          <span class="gold-label"><i class="fas fa-code-branch"></i> BRANCH:</span> CSE / DS / AIML
+        </td>
+        <td colspan="4">
+          <span class="gold-label"><i class="fas fa-calendar-alt"></i> SEMESTER:</span> V, VII
+        </td>
+        <td colspan="4" style="text-align:right; padding-right:12px;">
+          <span class="gold-label"><i class="fas fa-user-graduate"></i> NAME:</span> AMOL SHARMA
+        </td>
+      </tr>
+      <!-- sub-header row 2: session & date -->
+      <tr class="sub-header">
+        <td colspan="6" style="text-align:left; padding-left:12px;">
+          <span class="gold-label"><i class="fas fa-clock"></i> SESSION :</span> 2026-2027, ODD SEMESTER
+        </td>
+        <td colspan="4" style="text-align:right; padding-right:12px;">
+          <span class="gold-label"><i class="fas fa-calendar-check"></i> w.e.f. </span> 20-JUL-2026
+        </td>
+      </tr>
+
+      <!-- time header – golden gradient -->
+      <tr>
+        <th class="day-col time-header" style="background:linear-gradient(135deg,#facc15,#f59e0b) !important; color:#0f172a !important;"> Day </th>
+        <th class="time-header"> 09:30-10:20 </th>
+        <th class="time-header"> 10:20-11:10 </th>
+        <th class="time-header"> 11:10-12:00 </th>
+        <th class="time-header"> 12:00-12:50 </th>
+        <th class="time-header"> 12:50-1:30 </th>
+        <th class="time-header"> 1:30-2:20 </th>
+        <th class="time-header"> 2:20-3:10 </th>
+        <th class="time-header"> 3:10-4:00 </th>
+        <th class="time-header"> 4:00-4:50 </th>
+      </tr>
+
+      <!-- ===== MONDAY ===== -->
+      <tr>
+        <td class="day-col"> MON </td>
+        <!-- 09:30 - 11:10 (colspan 2) -->
+        <td colspan="2" class="class-cell">
+          <span class="subject">CS-7A,7B,7C, DS-7D, AIML-7E</span><br>
+          WTN-26 <span class="room">F-204</span>
+        </td>
+        <td class="empty"></td>
+        <td class="class-cell">
+          <span class="subject">CS-5C</span> <br> OOSD
+        </td>
+        <!-- lunch (rowspan 5) -->
+        <td rowspan="5" class="lunch"> Lunch </td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+      </tr>
+
+      <!-- ===== TUESDAY ===== -->
+      <tr>
+        <td class="day-col"> TUE </td>
+        <td colspan="2" class="class-cell">
+          <span class="subject">CS-7A,7B,7C, DS-7D, AIML-7E</span><br>
+          WTN-26 <span class="room">F-204</span>
+        </td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+      </tr>
+
+      <!-- ===== WEDNESDAY ===== -->
+      <tr>
+        <td class="day-col"> WED </td>
+        <td class="empty"></td>
+        <td class="class-cell">
+          <span class="subject">CS-5C</span> <br> OOSD
+        </td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+      </tr>
+
+      <!-- ===== THURSDAY ===== -->
+      <tr>
+        <td class="day-col"> THU </td>
+        <td colspan="2" class="class-cell">
+          <span class="subject">CS-7A,7B,7C, DS-7D, AIML-7E</span><br>
+          WTN-26 <span class="room">F-204</span>
+        </td>
+        <td class="empty"></td>
+        <td class="class-cell">
+          <span class="subject">CS-5C</span> <br> OOSD
+        </td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+      </tr>
+
+      <!-- ===== FRIDAY ===== -->
+      <tr>
+        <td class="day-col"> FRI </td>
+        <td colspan="2" class="class-cell">
+          <span class="subject">CS-7A,7B,7C, DS-7D, AIML-7E</span><br>
+          WTN-26 <span class="room">F-204</span>
+        </td>
+        <td class="class-cell">
+          <span class="subject">CS-5C</span> <br> OOSD
+        </td>
+        <td class="empty"></td>
+        <!-- lunch column already rowspan -->
+        <td colspan="2" class="class-cell">
+          <span class="subject">CS-5C</span> <br> CPP
+        </td>
+        <td class="empty"></td>
+        <td class="empty"></td>
+      </tr>
+
+      <!-- ===== SATURDAY ===== -->
+      <tr>
+        <td class="day-col" style="background:linear-gradient(135deg,#facc15,#f59e0b) !important; color:#0f172a !important;"> SAT </td>
+        <td colspan="9" class="saturday" style="background:#f1f5f9; color:#475569; text-align:center; font-weight:600;">
+          <i class="fas fa-calendar-week" style="color:#f59e0b; margin-right:8px;"></i>  Weekend / No Classes
+        </td>
+      </tr>
+    </table>
+
+    <!-- small legend – matching original theme -->
+    <!-- <div style="margin-top:20px; display:flex; flex-wrap:wrap; gap:10px 24px; font-size:12px; color:#64748b; border-top:1px solid #e2e8f0; padding-top:18px; justify-content:center;">
+      <span><i class="fas fa-circle" style="color:#facc15;"></i> 黄金 gradient header</span>
+      <span><i class="fas fa-circle" style="color:#0f172a;"></i>  Dark slate background</span>
+      <span><i class="fas fa-circle" style="color:#FFEBCC;"></i>  Lunch (soft yellow)</span>
+      <span><i class="fas fa-circle" style="color:#EFF3F5;"></i>  Empty cell</span>
+      <span><i class="fas fa-circle" style="color:#f8fafc; border:1px solid #cbd5e1;"></i>  Class cell</span>
+    </div> -->
+  </div>
+</div>
+</div>
+
+        <div id="timetablePanel" class="panel">
+            <div class="filter-section">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label><i class="fas fa-building"></i> Department</label>
+                        <select id="deptSelect">
+                            <option value="">-- Select Department --</option>
+                            <option value="CSE" selected>CSE</option>
+                            <option value="DS">DS</option>
+                            <option value="AIML">AI&ML</option>
+                            <option value="ECE">ECE</option>
+                            <option value="ME">ME</option>
+                            <option value="CE">CE</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar"></i> Year</label>
+                        <select id="yearSelect">
+                            <option value="">-- Select Year --</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-layer-group"></i> Semester</label>
+                        <select id="semesterSelect">
+                            <option value="">-- Select Semester --</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-users"></i> Section</label>
+                        <select id="sectionSelect">
+                            <option value="">-- Select Section --</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="justify-content: flex-end;">
+                        <button class="view-btn" onclick="showSelected()">
+                            <i class="fas fa-eye"></i> Show Timetable
+                        </button>
+                    </div>
+                </div>
+                <div class="selected-values" id="selectedValues">
+                    <span class="label"><i class="fas fa-thumbtack" style="color:#f59e0b;"></i> Selected:</span>
+                    <span class="value" id="displayDept">CSE</span>
+                    <span class="value" id="displayYear">4th Year</span>
+                    <span class="value" id="displaySem">7th Semester</span>
+                    <span class="value highlight" id="displaySection">Section D</span>
+                </div>
+            </div>
+
+            <div class="timetable-section">
+                <button style="float:right; margin-bottom:15px; background:linear-gradient(135deg, #facc15, #f59e0b); padding:10px 20px; border:none; border-radius:30px; color:#0f172a; cursor:pointer; font-weight:600; box-shadow:0 4px 15px rgba(0,0,0,0.05);" onclick="saveCurrentTimetable()">
+                    <i class="fas fa-save"></i> Save Timetable
+                </button>
+                <div style="clear:both"></div>
+                <table class="timetable" id="mainTimetable">
+                    <thead><tr><th>Day</th><th>09:30</th><th>10:20</th><th>11:10</th><th>12:00</th><th>12:50</th><th>1:30</th><th>2:20</th><th>3:10</th><th>4:00</th></tr></thead>
+                    <tbody id="timetableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="leavePanel" class="panel">
+            <div style="margin-bottom:20px;">
+                <button class="save-btn" onclick="openLeaveRequestModal()"><i class="fas fa-plus"></i> New Leave Request</button>
+                <span style="margin-left:15px; font-size:13px; color:#64748b;">
+                    <span style="background:#3b82f6; padding:2px 10px; border-radius:12px; color:white;"><i class="fas fa-arrow-left"></i> Incoming</span>
+                    <span style="background:#f59e0b; padding:2px 10px; border-radius:12px; color:white; margin-left:8px;"><i class="fas fa-arrow-right"></i> Outgoing</span>
+                    <span style="background:#94a3b8; padding:2px 10px; border-radius:12px; color:white; margin-left:8px;"><i class="fas fa-history"></i> History</span>
+                </span>
+            </div>
+            <div id="leaveRequestsContainer"></div>
+        </div>
+
+        <div id="extraPanel" class="panel">
+            <div style="margin-bottom:20px;">
+                <button class="save-btn" onclick="openExtraRequestModal()"><i class="fas fa-plus"></i> Request Extra Class</button>
+                <span style="margin-left:15px; font-size:13px; color:#64748b;">
+                    <span style="background:#3b82f6; padding:2px 10px; border-radius:12px; color:white;"><i class="fas fa-arrow-left"></i> Incoming</span>
+                    <span style="background:#f59e0b; padding:2px 10px; border-radius:12px; color:white; margin-left:8px;"><i class="fas fa-arrow-right"></i> Outgoing</span>
+                    <span style="background:#94a3b8; padding:2px 10px; border-radius:12px; color:white; margin-left:8px;"><i class="fas fa-history"></i> History</span>
+                </span>
+            </div>
+            <div id="extraRequestsContainer"></div>
+        </div>
+
+        <div id="exchangeNotificationsPanel" class="panel">
+            <h3 style="color:#f59e0b; margin-bottom:15px;"><i class="fas fa-exchange-alt"></i> Exchange Requests</h3>
+            <div style="margin-bottom:15px; display:flex; gap:15px; flex-wrap:wrap;">
+                <span style="background:#3b82f6; color:white; padding:4px 15px; border-radius:20px; font-size:13px;"><i class="fas fa-arrow-left"></i> Incoming (sent to you)</span>
+                <span style="background:#f59e0b; color:white; padding:4px 15px; border-radius:20px; font-size:13px;"><i class="fas fa-arrow-right"></i> Outgoing (sent by you)</span>
+            </div>
+            <div id="exchangeNotificationsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu">
+        <button class="context-menu-item leave-item" data-action="leave"><i class="fas fa-pen"></i> Leave</button>
+        <div class="context-menu-divider"></div>
+        <button class="context-menu-item extra-item" data-action="extra"><i class="fas fa-plus"></i> Extra</button>
+        <div class="context-menu-divider"></div>
+        <button class="context-menu-item exchange-item" data-action="exchange"><i class="fas fa-exchange-alt"></i> Exchange</button>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3><i class="fas fa-user-edit" style="color:#f59e0b;"></i> Edit Profile</h3>
+            <label>Full Name</label>
+            <input type="text" id="editFullName" value="Timetable Committee">
+            <label>Email</label>
+            <input type="email" id="editEmail" value="timetablecommittee@cse.edu">
+            <div class="btn-group">
+                <button class="save-btn" onclick="saveProfileChanges()"><i class="fas fa-save"></i> Save Changes</button>
+                <button class="cancel-btn" onclick="closeEditProfile()"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3><i class="fas fa-key" style="color:#f59e0b;"></i> Change Password</h3>
+            <label>Current Password</label>
+            <div class="password-field">
+                <input type="password" id="currentPassword" placeholder="Enter current password">
+                <span class="password-toggle" onclick="togglePassword('currentPassword', this)">
+                    <i class="fas fa-eye"></i>
+                </span>
+            </div>
+            <label>New Password</label>
+            <div class="password-field">
+                <input type="password" id="newPassword" placeholder="Enter new password">
+                <span class="password-toggle" onclick="togglePassword('newPassword', this)">
+                    <i class="fas fa-eye"></i>
+                </span>
+            </div>
+            <label>Confirm Password</label>
+            <div class="password-field">
+                <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                <span class="password-toggle" onclick="togglePassword('confirmPassword', this)">
+                    <i class="fas fa-eye"></i>
+                </span>
+            </div>
+            <div class="btn-group">
+                <button class="save-btn" onclick="changePassword()"><i class="fas fa-check"></i> Update</button>
+                <button class="cancel-btn" onclick="closeChangePassword()"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Request Modal -->
+    <div id="leaveModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3 style="color:#f59e0b;"><i class="fas fa-paper-plane"></i> Leave Request</h3>
+            <p style="margin:10px 0; color:#64748b; font-size:13px;">Select the teacher who will take your class</p>
+            <label>Your Name (Teacher taking leave)</label>
+            <select id="leaveTeacher"></select>
+            <label>From Date</label>
+            <input type="date" id="leaveFromDate">
+            <label>To Date</label>
+            <input type="date" id="leaveToDate">
+            <label>Reason</label>
+            <textarea id="leaveReason" rows="2" placeholder="Enter reason for leave"></textarea>
+            <label>Replacement Teacher (who will take your class)</label>
+            <select id="leaveReplacement"></select>
+            <label>Subject</label>
+            <input type="text" id="leaveSubject" placeholder="Subject to be taught">
+            <div class="btn-group">
+                <button class="save-btn" onclick="submitLeaveRequest()"><i class="fas fa-send"></i> Send Request</button>
+                <button class="cancel-btn" onclick="closeLeaveModal()"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Extra Request Modal -->
+    <div id="extraModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3 style="color:#f59e0b;"><i class="fas fa-plus-circle"></i> Extra Class Request</h3>
+            <p style="margin:10px 0; color:#64748b; font-size:13px;">Request to take another teacher's period</p>
+            <label>Your Name (Teacher who wants to take extra class)</label>
+            <select id="extraTeacher"></select>
+            <label>Teacher (Whose class you want to take)</label>
+            <select id="extraTargetTeacher"></select>
+            <label>Day</label>
+            <select id="extraDay"></select>
+            <label>Subject</label>
+            <select id="extraSlot"></select>
+            <label>Reason</label>
+            <textarea id="extraReason" rows="2" placeholder="Reason for taking extra class"></textarea>
+            <div class="btn-group">
+                <button class="save-btn" onclick="submitExtraRequest()"><i class="fas fa-send"></i> Send Request</button>
+                <button class="cancel-btn" onclick="closeExtraModal()"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exchange Modal -->
+    <div id="exchangeModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3 style="color:#f59e0b;"><i class="fas fa-exchange-alt"></i> Request Exchange with Teacher</h3>
+            <p style="margin:10px 0;">Select a teacher to send exchange request</p>
+            <label>Select Teacher to Exchange With</label>
+            <select id="exchangeTargetTeacher"></select>
+            <label>Day</label>
+            <select id="exchangeDay"></select>
+            <label>Subject Slot</label>
+            <select id="exchangeSlot"></select>
+            <div class="btn-group">
+                <button class="save-btn" id="sendRequestBtn"><i class="fas fa-send"></i> Send Request</button>
+                <button class="cancel-btn" onclick="closeModal()"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPT SECTION -->
+    <!-- ============================================================ -->
+    <script>
+        // ==================== DATA ====================
+        const sectionCTimetableEnhanced = {
+            "MON": [{s:"CYS",t:"RIJ",e:""},{s:"OOPJ",t:"AMG",e:""},{s:"DSJ",t:"VAK",e:"F-204"},{s:"DSJ",t:"VAK",e:"F-204"},{s:"LUNCH",t:"",e:""},{s:"UHVPE",t:"LEP",e:""},{s:"ESE",t:"SAT",e:""},{s:"PROJECT",t:"",e:""},{s:"PROJECT",t:"",e:""}],
+            "TUE": [{s:"OS",t:"NEK",e:""},{s:"APT",t:"DES",e:""},{s:"OOPJ",t:"AMG",e:""},{s:"TAFL",t:"PRG",e:""},{s:"LUNCH",t:"",e:""},{s:"ESE",t:"SAT",e:""},{s:"DSJ",t:"VAK",e:""},{s:"SOS",t:"PRC",e:""},{s:"SAY",t:"ZZZ",e:""}],
+            "WED": [{s:"CYS",t:"RIJ",e:""},{s:"TAFL",t:"PRG",e:""},{s:"OS",t:"NEK",e:""},{s:"OOPJ",t:"AMG",e:""},{s:"LUNCH",t:"",e:""},{s:"CYS",t:"RIJ",e:""},{s:"TAFL",t:"PRG",e:""},{s:"ESE",t:"SAT",e:""},{s:"UHVPE",t:"LEP",e:""}],
+            "THU": [{s:"CYS",t:"RIJ",e:""},{s:"OS",t:"NEK",e:""},{s:"OOPJ",t:"AMG",e:""},{s:"ESE",t:"SAT",e:""},{s:"LUNCH",t:"",e:""},{s:"DSJ",t:"VAK",e:""},{s:"TAFL",t:"PRG",e:""},{s:"CSW-G1",t:"RIJ",e:"F-404A"},{s:"WDJ-G2",t:"NIK",e:"F-404B"}],
+            "FRI": [{s:"ESE",t:"SAT",e:""},{s:"OS",t:"NEK",e:""},{s:"OSL-G1",t:"UMS",e:"F-404A"},{s:"OOPJL-G2",t:"AMG",e:"F-404B"},{s:"LUNCH",t:"",e:""},{s:"OSL-G2",t:"UMS",e:"F-404A"},{s:"OOPJL-G1",t:"AMG",e:"F-404B"},{s:"CSW-G2",t:"RIJ",e:"F-404A"},{s:"WDJ-G1",t:"NIK",e:"F-404B"}],
+            "SAT": [{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""}]
+        };
+        const sectionDTimetableEnhanced = {
+            "MON": [{s:"OOPJ",t:"AMS",e:""},{s:"CYS / PYP",t:"RIJ / AJK",e:"F-210 / F-304"},{s:"TAFL",t:"PRG",e:""},{s:"ESE / MATHS",t:"SAT / KRA",e:"F-210 / F-304"},{s:"LUNCH",t:"",e:""},{s:"APT",t:"DES",e:""},{s:"SAY",t:"ZZZ",e:""},{s:"PROJECT",t:"",e:""},{s:"",t:"",e:""}],
+            "TUE": [{s:"ESE / MATHS",t:"SAT / KRA",e:"F-210 / F-304"},{s:"TAFL",t:"PRG",e:""},{s:"CSW-G1",t:"MAP",e:"F-406A"},{s:"WDJ-G2",t:"RIG",e:"F-406B"},{s:"LUNCH",t:"",e:""},{s:"SOS",t:"PRC",e:""},{s:"OS",t:"SUS",e:""},{s:"CYS / PYP",t:"RIJ / AJK",e:"F-210 / F-304"},{s:"UHVPE / TC",t:"LEP / PRC",e:"F-210 / F-304"}],
+            "WED": [{s:"OS",t:"SUS",e:""},{s:"OOPJ",t:"AMS",e:""},{s:"OSL-G1",t:"SUS",e:"F-404A"},{s:"OOPJL-G2",t:"RIJ",e:"F-404B"},{s:"LUNCH",t:"",e:""},{s:"DSJ",t:"AMS",e:""},{s:"DSJ",t:"AMS",e:""},{s:"TAFL",t:"PRG",e:""},{s:"ESE / MATHS",t:"SAT / KRA",e:"F-210 / F-304"}],
+            "THU": [{s:"OOPJ",t:"AMS",e:""},{s:"TAFL",t:"PRG",e:""},{s:"OSL-G2",t:"SUS",e:"F-404A"},{s:"OOPJL-G1",t:"RIJ",e:"F-404B"},{s:"LUNCH",t:"",e:""},{s:"CYS / PYP",t:"RIJ / AJK",e:"F-210 / F-304"},{s:"OS",t:"SUS",e:""},{s:"OOPJ",t:"AMS",e:""},{s:"ESE / MATHS",t:"SAT / KRA",e:"F-210 / F-304"}],
+            "FRI": [{s:"CYS / PYP",t:"RIJ / AJK",e:"F-210 / F-304"},{s:"UHVPE / TC",t:"LEP / PRC",e:"F-210 / F-304"},{s:"DSJ",t:"AMS",e:"F-204"},{s:"DSJ",t:"AMS",e:"F-204"},{s:"LUNCH",t:"",e:""},{s:"OS",t:"SUS",e:""},{s:"ESE / MATHS",t:"RIJ / AJK",e:"F-210 / F-304"},{s:"CSW-G2",t:"MAP",e:"F-406A"},{s:"WDJ-G1",t:"RIG",e:"F-406B"}],
+            "SAT": [{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""}]
+        };
+        const defaultTimetable = {
+            "MON": [{s:"TAFL",t:"MAS",e:""},{s:"UHVPE",t:"LEP",e:""},{s:"DSJ",t:"PAK",e:""},{s:"OS",t:"DEA",e:""},{s:"LUNCH",t:"",e:""},{s:"ESE",t:"SAT",e:""},{s:"CYS",t:"PRR",e:""},{s:"PROJECT",t:"",e:""},{s:"",t:"",e:""}],
+            "TUE": [{s:"OOPJ",t:"VAK",e:""},{s:"TAFL",t:"MAS",e:""},{s:"ESE",t:"SAT",e:""},{s:"CYS",t:"PRR",e:""},{s:"LUNCH",t:"",e:""},{s:"OS",t:"DEA",e:""},{s:"DSJ",t:"PAK",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""}],
+            "WED": [{s:"TAFL",t:"MAS",e:""},{s:"SOS",t:"PRC",e:""},{s:"OOPJ",t:"VAK",e:""},{s:"OS",t:"DEA",e:""},{s:"LUNCH",t:"",e:""},{s:"ESE",t:"SAT",e:""},{s:"APT",t:"DES",e:""},{s:"PROJECT",t:"",e:""},{s:"",t:"",e:""}],
+            "THU": [{s:"OS",t:"DEA",e:""},{s:"TAFL",t:"MAS",e:""},{s:"CYS",t:"PRR",e:""},{s:"OOPJ",t:"VAK",e:""},{s:"LUNCH",t:"",e:""},{s:"UHVPE",t:"LEP",e:""},{s:"ESE",t:"SAT",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""}],
+            "FRI": [{s:"DSJ",t:"PAK",e:"F-204"},{s:"CYS",t:"PRR",e:""},{s:"OOPJ",t:"VAK",e:""},{s:"ESE",t:"SAT",e:""},{s:"LUNCH",t:"",e:""},{s:"SAY",t:"ZZZ",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""},{s:"",t:"",e:""}]
+        };
+
+        let sectionsData = {
+            A: JSON.parse(JSON.stringify(defaultTimetable)),
+            B: JSON.parse(JSON.stringify(defaultTimetable)),
+            C: JSON.parse(JSON.stringify(sectionCTimetableEnhanced)),
+            D: JSON.parse(JSON.stringify(sectionDTimetableEnhanced))
+        };
+        let currentSection = 'D';
+        let pendingExchange = { day: null, index: null };
+        let editingLeaveId = null;
+        let contextTarget = { day: null, index: null };
+
+        let facultyList = [
+            { code:"RIJ", name:"Ms. Rishu Jain", subject:"CYS, OOPJL", contact:"9876543210" },
+            { code:"AMG", name:"Mr. Amit Kumar", subject:"OOPJ", contact:"9876543211" },
+            { code:"VAK", name:"Mr. Varun Kumar", subject:"DSJ", contact:"9876543212" },
+            { code:"PRG", name:"Mr. Prem Gautam", subject:"TAFL", contact:"9876543213" },
+            { code:"AMS", name:"Mr. Amol Sharma", subject:"OOPJ, DSJ", contact:"9876543214" },
+            { code:"SAT", name:"Mr. Sandeep Tyagi", subject:"ESE", contact:"9876543215" },
+            { code:"NEK", name:"Mr. Nek Chand", subject:"OS", contact:"9876543216" },
+            { code:"LEP", name:"Mr. LEP Singh", subject:"UHVPE", contact:"9876543217" }
+        ];
+
+        let leaveRequests = [];
+        let extraRequests = [];
+        let exchangeRequests = [];
+
+        let profileData = {
+            name: "Timetable Committee",
+            email: "timetablecommittee@cse.edu",
+            password: "admin123"
+        };
+
+        const departments = {
+            CSE: { years: ["1st", "2nd", "3rd", "4th"], semesters: { "1st": ["1st", "2nd"], "2nd": ["3rd", "4th"], "3rd": ["5th", "6th"], "4th": ["7th", "8th"] }, sections: ["A", "B", "C", "D"] },
+            DS: { years: ["1st", "2nd", "3rd", "4th"], semesters: { "1st": ["1st", "2nd"], "2nd": ["3rd", "4th"], "3rd": ["5th", "6th"], "4th": ["7th", "8th"] }, sections: ["A", "B"] },
+            AIML: { years: ["1st", "2nd", "3rd", "4th"], semesters: { "1st": ["1st", "2nd"], "2nd": ["3rd", "4th"], "3rd": ["5th", "6th"], "4th": ["7th", "8th"] }, sections: ["A", "B"] },
+            ECE: { years: ["1st", "2nd", "3rd", "4th"], semesters: { "1st": ["1st", "2nd"], "2nd": ["3rd", "4th"], "3rd": ["5th", "6th"], "4th": ["7th", "8th"] }, sections: ["A", "B", "C"] },
+            ME: { years: ["1st", "2nd", "3rd", "4th"], semesters: { "1st": ["1st", "2nd"], "2nd": ["3rd", "4th"], "3rd": ["5th", "6th"], "4th": ["7th", "8th"] }, sections: ["A", "B"] },
+            CE: { years: ["1st", "2nd", "3rd", "4th"], semesters: { "1st": ["1st", "2nd"], "2nd": ["3rd", "4th"], "3rd": ["5th", "6th"], "4th": ["7th", "8th"] }, sections: ["A", "B"] }
+        };
+
+        // ==================== PROFILE DROPDOWN ====================
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function closeProfileDropdown() {
+            document.getElementById('profileDropdown').classList.remove('show');
+        }
+
+        document.addEventListener('click', function(e) {
+            const profileSection = document.querySelector('.profile-section');
+            if (profileSection && !profileSection.contains(e.target)) {
+                closeProfileDropdown();
+            }
+        });
+
+        // ==================== EDIT PROFILE ====================
+        function openEditProfile() {
+            closeProfileDropdown();
+            document.getElementById('editFullName').value = profileData.name;
+            document.getElementById('editEmail').value = profileData.email;
+            document.getElementById('editProfileModal').classList.add('show');
+        }
+
+        function closeEditProfile() {
+            document.getElementById('editProfileModal').classList.remove('show');
+        }
+
+        function saveProfileChanges() {
+            const name = document.getElementById('editFullName').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+
+            if (!name || !email) {
+                showToast('Name and Email are required fields', 'reject');
+                return;
+            }
+
+            profileData.name = name;
+            profileData.email = email;
+
+            document.getElementById('dropdownName').textContent = name;
+            document.getElementById('dropdownEmail').textContent = email;
+
+            localStorage.setItem('admin_profile', JSON.stringify(profileData));
+            saveToLocalStorage();
+
+            closeEditProfile();
+            showToast('✅ Profile updated successfully', 'accepted');
+        }
+
+        // ==================== CHANGE PASSWORD ====================
+        function openChangePassword() {
+            closeProfileDropdown();
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('changePasswordModal').classList.add('show');
+        }
+
+        function closeChangePassword() {
+            document.getElementById('changePasswordModal').classList.remove('show');
+        }
+
+        function togglePassword(inputId, element) {
+            const input = document.getElementById(inputId);
+            const icon = element.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (!current || !newPwd || !confirm) {
+                showToast('Please fill all fields', 'reject');
+                return;
+            }
+
+            if (current !== profileData.password) {
+                showToast('Current password is incorrect', 'reject');
+                return;
+            }
+
+            if (newPwd.length < 6) {
+                showToast('New password must be at least 6 characters', 'reject');
+                return;
+            }
+
+            if (newPwd !== confirm) {
+                showToast('New passwords do not match', 'reject');
+                return;
+            }
+
+            profileData.password = newPwd;
+            localStorage.setItem('admin_profile', JSON.stringify(profileData));
+            closeChangePassword();
+            showToast('✅ Password changed successfully', 'accepted');
+        }
+
+        function handleLogout() {
+            closeProfileDropdown();
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('👋 Logged out successfully', 'accepted');
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            }
+        }
+
+        // ==================== HELPERS ====================
+        function escapeHtml(str) { if(!str) return ''; return String(str).replace(/[&<>]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+        
+        function showToast(msg, type='save') {
+            const t=document.createElement('div');
+            t.className='toast-msg';
+            const colors = {
+                'reject': '#ef4444',
+                'leave': '#f59e0b',
+                'exchange': '#8b5cf6',
+                'accepted': '#10b981',
+                'edit': '#f59e0b',
+                'extra': '#06b6d4',
+                'save': '#f59e0b'
+            };
+            t.style.background = colors[type] || '#f59e0b';
+            t.style.color = type === 'leave' || type === 'edit' ? '#0f172a' : 'white';
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(()=>t.remove(),3000);
+        }
+        
+        function getColorClass(s) {
+            if(!s) return "bg-default";
+            const u=s.toUpperCase();
+            if(u.includes("LUNCH")) return "bg-lunch";
+            if(u.includes("OOPJ")) return "bg-oopj";
+            if(u.includes("TAFL")) return "bg-tafl";
+            if(u.includes("OS")) return "bg-os";
+            if(u.includes("UHVPE")) return "bg-uhvp";
+            if(u.includes("CYS")) return "bg-cys";
+            if(u.includes("DSJ")) return "bg-dsj";
+            if(u.includes("ESE")||u.includes("MATHS")) return "bg-maths";
+            return "bg-default";
+        }
+        function getStatusBadge(status) {
+            if(status==='leave') return '<span style="background:#f59e0b;color:white;padding:2px 8px;border-radius:12px;font-size:9px;">LEAVE</span>';
+            if(status==='extra') return '<span style="background:#10b981;color:white;padding:2px 8px;border-radius:12px;font-size:9px;">EXTRA</span>';
+            if(status==='exchange') return '<span style="background:#8b5cf6;color:white;padding:2px 8px;border-radius:12px;font-size:9px;">EXCH</span>';
+            return '';
+        }
+        function getTeacherCodeFromSlot(day, idx) {
+            const slot = sectionsData[currentSection]?.[day]?.[idx];
+            if(!slot) return null;
+            const t = slot.t || '';
+            const codes = t.split('/').map(s=>s.trim().toUpperCase());
+            for(let c of codes) {
+                if(c && facultyList.some(f=>f.code.toUpperCase()===c)) return c;
+            }
+            return null;
+        }
+        function getTeacherName(code) {
+            const f = facultyList.find(f=>f.code.toUpperCase()===code.toUpperCase());
+            return f ? f.name : code;
+        }
+
+        // ==================== CONTEXT MENU ====================
+        function showContextMenu(e, day, index) {
+            e.preventDefault();
+            const slot = sectionsData[currentSection]?.[day]?.[index];
+            if(!slot || slot.s === "LUNCH" || day === 'SAT' || !slot.s || slot.s.trim() === "") return;
+            
+            contextTarget = { day, index };
+            const menu = document.getElementById('contextMenu');
+            menu.style.display = 'block';
+            menu.style.left = e.clientX + 'px';
+            menu.style.top = e.clientY + 'px';
+        }
+
+        function hideContextMenu() {
+            document.getElementById('contextMenu').style.display = 'none';
+        }
+
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('contextMenu');
+            if (menu && !menu.contains(e.target)) hideContextMenu();
+        });
+
+        document.querySelectorAll('.context-menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const action = this.dataset.action;
+                const { day, index } = contextTarget;
+                if (day === null || index === null) return;
+                hideContextMenu();
+                if (action === 'leave') markLeave(day, index);
+                else if (action === 'extra') markExtra(day, index);
+                else if (action === 'exchange') openExchangeModal(day, index);
+            });
+        });
+
+        // ==================== RENDER TIMETABLE ====================
+        function renderTimetable() {
+            const tbody = document.getElementById('timetableBody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            const days = ['MON','TUE','WED','THU','FRI','SAT'];
+            const data = sectionsData[currentSection];
+            for(let day of days) {
+                if(!data[day]) continue;
+                let row = `<tr><td class="day-col">${day}</td>`;
+                for(let i=0; i<9; i++) {
+                    const slot = data[day][i] || { s:'', t:'', e:'', status:'normal' };
+                    const color = getColorClass(slot.s);
+                    const hasPendingExchange = exchangeRequests.some(r => r.section===currentSection && r.day===day && r.slotIndex===i && r.status==='pending');
+                    const exchangeBadge = hasPendingExchange ? ' <span class="badge-pending-exchange">pending</span>' : '';
+                    const isLunch = slot.s && slot.s.toUpperCase().includes('LUNCH');
+                    const isSaturday = day === 'SAT';
+                    const isClickable = !isLunch && !isSaturday && slot.s && slot.s.trim() !== "";
+                    
+                    let clickAttr = isClickable ? `ondblclick="showContextMenu(event, '${day}', ${i})"` : '';
+                    let styleAttr = isClickable ? 'style="cursor:pointer;"' : '';
+                    
+                    row += `<td class="${color}" ${clickAttr} ${styleAttr}>
+                                <div class="subject-teacher-box">
+                                    <div><b>${escapeHtml(slot.s)||'—'}</b> ${getStatusBadge(slot.status)} ${exchangeBadge}</div>
+                                    <div>${escapeHtml(slot.t)}</div>
+                                    <div>${escapeHtml(slot.e)}</div>
+                                </div>
+                              </td>`;
+                }
+                row += '</tr>';
+                tbody.innerHTML += row;
+            }
+        }
+
+        // ==================== LEAVE / EXTRA ====================
+        function markLeave(day, index) {
+            const slot = sectionsData[currentSection][day][index];
+            if(!slot || slot.s==="LUNCH") { showToast("Cannot mark leave","reject"); return; }
+            openLeaveRequestModal(day, index, slot);
+        }
+        
+        function markExtra(day, index) {
+            const slot = sectionsData[currentSection][day][index];
+            if(!slot || slot.s==="LUNCH") { showToast("Cannot mark extra","reject"); return; }
+            openExtraRequestModal(day, index, slot);
+        }
+
+        // ==================== LEAVE REQUEST SYSTEM ====================
+        function openLeaveRequestModal(day, index, slot) {
+            const modal = document.getElementById('leaveModal');
+            const teacherSelect = document.getElementById('leaveTeacher');
+            const replacementSelect = document.getElementById('leaveReplacement');
+            
+            teacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+            replacementSelect.innerHTML = '<option value="">Select Replacement Teacher</option>';
+            
+            facultyList.forEach(f => {
+                teacherSelect.innerHTML += `<option value="${f.code}">${f.name} (${f.code})</option>`;
+                replacementSelect.innerHTML += `<option value="${f.code}">${f.name} (${f.code})</option>`;
+            });
+            
+            if (slot) {
+                const teacherCode = getTeacherCodeFromSlot(day, index);
+                if (teacherCode) teacherSelect.value = teacherCode;
+                document.getElementById('leaveSubject').value = slot.s || '';
+            } else {
+                document.getElementById('leaveSubject').value = '';
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('leaveFromDate').value = today;
+            document.getElementById('leaveToDate').value = today;
+            document.getElementById('leaveReason').value = '';
+            
+            modal.classList.add('show');
+        }
+
+        function submitLeaveRequest() {
+            const teacherCode = document.getElementById('leaveTeacher').value;
+            const replacementCode = document.getElementById('leaveReplacement').value;
+            const fromDate = document.getElementById('leaveFromDate').value;
+            const toDate = document.getElementById('leaveToDate').value;
+            const reason = document.getElementById('leaveReason').value;
+            const subject = document.getElementById('leaveSubject').value;
+            
+            if(!teacherCode || !replacementCode || !fromDate || !toDate || !reason) {
+                showToast("Please fill all fields","reject");
+                return;
+            }
+            
+            if(teacherCode === replacementCode) {
+                showToast("Cannot replace with yourself","reject");
+                return;
+            }
+            
+            const teacher = facultyList.find(f => f.code === teacherCode);
+            const replacement = facultyList.find(f => f.code === replacementCode);
+            
+            const leaveReq = {
+                id: Date.now(),
+                teacherCode: teacherCode,
+                teacherName: teacher ? teacher.name : teacherCode,
+                replacementCode: replacementCode,
+                replacementName: replacement ? replacement.name : replacementCode,
+                replacementSubject: subject || 'General',
+                fromDate: fromDate,
+                toDate: toDate,
+                reason: reason,
+                status: 'pending',
+                isIncoming: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            leaveRequests.push(leaveReq);
+            saveToLocalStorage();
+            closeLeaveModal();
+            renderLeaveRequests();
+            showToast(`📤 Leave request sent to ${leaveReq.replacementName}`, "leave");
+        }
+
+        function renderLeaveRequests() {
+            const container = document.getElementById('leaveRequestsContainer');
+            if(!container) return;
+            
+            const allRequests = leaveRequests;
+            if(allRequests.length === 0) {
+                container.innerHTML = '<div style="color:#64748b; padding:20px; text-align:center;"><i class="fas fa-inbox" style="font-size:24px; display:block; margin-bottom:10px; color:#cbd5e1;"></i>No leave requests yet.</div>';
+                return;
+            }
+            
+            const incoming = allRequests.filter(r => r.isIncoming === true);
+            const outgoing = allRequests.filter(r => r.isIncoming !== true);
+            
+            let html = '';
+            
+            if (incoming.length > 0) {
+                html += `<div class="section-title incoming-title"><i class="fas fa-arrow-left"></i> Incoming Leave Requests (${incoming.length}) - sent to you</div>`;
+                html += incoming.map(req => {
+                    const statusClass = req.status === 'approved' ? 'approved' : req.status === 'rejected' ? 'rejected' : '';
+                    const statusBadge = req.status === 'pending' ? 
+                        '<span class="status-badge status-pending">⏳ Pending</span>' : 
+                        req.status === 'approved' ? 
+                        '<span class="status-badge status-approved">✅ Approved</span>' : 
+                        '<span class="status-badge status-rejected">❌ Rejected</span>';
+                    
+                    return `<div class="leave-card incoming ${statusClass}">
+                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                                    <div>
+                                        <span class="request-type-badge incoming"><i class="fas fa-arrow-left"></i> Incoming</span>
+                                        <strong>${req.teacherName}</strong> → <strong>${req.replacementName}</strong>
+                                    </div>
+                                    ${statusBadge}
+                                </div>
+                                <div style="margin-top:8px; font-size:13px; color:#64748b;">
+                                    📅 ${req.fromDate} to ${req.toDate} &nbsp;|&nbsp; 📚 ${req.replacementSubject}
+                                </div>
+                                <div style="font-size:12px; color:#94a3b8;">💬 ${req.reason}</div>
+                                ${req.status === 'pending' ? `
+                                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button class="approve-btn" onclick="approveLeave(${req.id})"><i class="fas fa-check"></i> Accept</button>
+                                    <button class="reject-btn" onclick="rejectLeave(${req.id})"><i class="fas fa-times"></i> Reject</button>
+                                </div>` : `
+                                <div style="margin-top:10px; font-size:12px; color:#94a3b8;">
+                                    ${req.status === 'approved' ? '✅ Accepted by you' : '❌ Rejected by you'} on ${new Date(req.updatedAt || req.createdAt).toLocaleDateString()}
+                                </div>`}
+                            </div>`;
+                }).join('');
+            }
+            
+            if (outgoing.length > 0) {
+                if (incoming.length > 0) html += `<div style="margin:20px 0;"><hr style="border-color:rgba(245, 158, 11, 0.2);"></div>`;
+                html += `<div class="section-title outgoing-title"><i class="fas fa-arrow-right"></i> Outgoing Leave Requests (${outgoing.length}) - sent by you</div>`;
+                html += outgoing.map(req => {
+                    const statusClass = req.status === 'approved' ? 'approved' : req.status === 'rejected' ? 'rejected' : '';
+                    const statusBadge = req.status === 'pending' ? 
+                        '<span class="status-badge status-pending">⏳ Pending</span>' : 
+                        req.status === 'approved' ? 
+                        '<span class="status-badge status-approved">✅ Approved</span>' : 
+                        '<span class="status-badge status-rejected">❌ Rejected</span>';
+                    
+                    return `<div class="leave-card outgoing ${statusClass}">
+                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                                    <div>
+                                        <span class="request-type-badge outgoing"><i class="fas fa-arrow-right"></i> Outgoing</span>
+                                        <strong>${req.teacherName}</strong> → <strong>${req.replacementName}</strong>
+                                    </div>
+                                    ${statusBadge}
+                                </div>
+                                <div style="margin-top:8px; font-size:13px; color:#64748b;">
+                                    📅 ${req.fromDate} to ${req.toDate} &nbsp;|&nbsp; 📚 ${req.replacementSubject}
+                                </div>
+                                <div style="font-size:12px; color:#94a3b8;">💬 ${req.reason}</div>
+                                ${req.status === 'pending' ? `
+                                <div style="margin-top:10px; color:#f59e0b; font-size:12px;">
+                                    ⏳ Waiting for ${req.replacementName} to respond
+                                </div>` : `
+                                <div style="margin-top:10px; font-size:12px; color:#94a3b8;">
+                                    ${req.status === 'approved' ? '✅ Approved by ${req.replacementName}' : '❌ Rejected by ${req.replacementName}'}
+                                </div>`}
+                            </div>`;
+                }).join('');
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function approveLeave(id) {
+            const req = leaveRequests.find(r => r.id === id);
+            if(!req) return;
+            if(req.status !== 'pending') { showToast('Already processed','reject'); return; }
+            
+            req.status = 'approved';
+            req.updatedAt = new Date().toISOString();
+            saveToLocalStorage();
+            renderLeaveRequests();
+            updateTimetableForLeave(req);
+            showToast(`✅ Leave approved - ${req.teacherName} → ${req.replacementName}`, "accepted");
+        }
+
+        function updateTimetableForLeave(req) {
+            const days = ['MON','TUE','WED','THU','FRI','SAT'];
+            for(let section of ['A','B','C','D']) {
+                const data = sectionsData[section];
+                for(let day of days) {
+                    if(!data[day]) continue;
+                    for(let i=0; i<data[day].length; i++) {
+                        const slot = data[day][i];
+                        if(slot && slot.t && slot.t.includes(req.teacherCode)) {
+                            slot.t = slot.t.replace(req.teacherCode, req.replacementCode);
+                            slot.status = 'leave';
+                        }
+                    }
+                }
+            }
+            renderTimetable();
+            saveToLocalStorage();
+        }
+
+        function rejectLeave(id) {
+            const req = leaveRequests.find(r => r.id === id);
+            if(!req) return;
+            if(req.status !== 'pending') { showToast('Already processed','reject'); return; }
+            req.status = 'rejected';
+            req.updatedAt = new Date().toISOString();
+            saveToLocalStorage();
+            renderLeaveRequests();
+            showToast(`❌ Leave rejected`, "reject");
+        }
+
+        function closeLeaveModal() {
+            document.getElementById('leaveModal').classList.remove('show');
+        }
+
+        // ==================== EXTRA REQUEST SYSTEM ====================
+        function openExtraRequestModal(day, index, slot) {
+            const modal = document.getElementById('extraModal');
+            const teacherSelect = document.getElementById('extraTeacher');
+            const targetTeacherSelect = document.getElementById('extraTargetTeacher');
+            const daySelect = document.getElementById('extraDay');
+            const slotSelect = document.getElementById('extraSlot');
+            
+            teacherSelect.innerHTML = '<option value="">Select Your Name</option>';
+            targetTeacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+            
+            facultyList.forEach(f => {
+                teacherSelect.innerHTML += `<option value="${f.code}">${f.name} (${f.code})</option>`;
+                targetTeacherSelect.innerHTML += `<option value="${f.code}">${f.name} (${f.code})</option>`;
+            });
+            
+            if (slot && day !== undefined && index !== undefined) {
+                const teacherCode = getTeacherCodeFromSlot(day, index);
+                if (teacherCode) targetTeacherSelect.value = teacherCode;
+                document.getElementById('extraReason').value = 'Request to take extra class';
+            } else {
+                document.getElementById('extraReason').value = '';
+            }
+            
+            daySelect.innerHTML = '<option value="">Select Day</option>';
+            const days = ['MON','TUE','WED','THU','FRI','SAT'];
+            days.forEach(d => daySelect.innerHTML += `<option value="${d}">${d}</option>`);
+            if (day) daySelect.value = day;
+            
+            function populateSlotsForDay(selectedDay) {
+                slotSelect.innerHTML = '<option value="">Select Subject</option>';
+                if(selectedDay && sectionsData[currentSection][selectedDay]) {
+                    sectionsData[currentSection][selectedDay].forEach((s, idx) => {
+                        if(s.s && s.s !== "LUNCH" && s.s.trim() !== "") {
+                            const isCurrent = (selectedDay === day && idx === index);
+                            const label = isCurrent ? `⭐ ${idx+1}: ${s.s} (current)` : `${idx+1}: ${s.s} (${s.t})`;
+                            slotSelect.innerHTML += `<option value="${idx}" ${isCurrent ? 'style="background:#fef3c7;color:#92400e;"' : ''}>${label}</option>`;
+                        }
+                    });
+                }
+            }
+            
+            if (day) populateSlotsForDay(day);
+            
+            daySelect.onchange = function() {
+                const selectedDay = this.value;
+                populateSlotsForDay(selectedDay);
+            };
+            
+            modal.classList.add('show');
+        }
+
+        function submitExtraRequest() {
+            const teacherCode = document.getElementById('extraTeacher').value;
+            const targetTeacherCode = document.getElementById('extraTargetTeacher').value;
+            const day = document.getElementById('extraDay').value;
+            const slotIndex = parseInt(document.getElementById('extraSlot').value);
+            const reason = document.getElementById('extraReason').value;
+            
+            if(!teacherCode || !targetTeacherCode || !day || isNaN(slotIndex)) {
+                showToast("Please fill all fields","reject");
+                return;
+            }
+            
+            if(teacherCode === targetTeacherCode) {
+                showToast("Cannot request your own class","reject");
+                return;
+            }
+            
+            const teacher = facultyList.find(f => f.code === teacherCode);
+            const targetTeacher = facultyList.find(f => f.code === targetTeacherCode);
+            const slot = sectionsData[currentSection][day]?.[slotIndex];
+            if(!slot || slot.s === "LUNCH") {
+                showToast("Invalid slot selected","reject");
+                return;
+            }
+            
+            const extraReq = {
+                id: Date.now(),
+                teacherCode: teacherCode,
+                teacherName: teacher ? teacher.name : teacherCode,
+                targetTeacherCode: targetTeacherCode,
+                targetTeacherName: targetTeacher ? targetTeacher.name : targetTeacherCode,
+                section: currentSection,
+                day: day,
+                slotIndex: slotIndex,
+                subject: slot.s || 'General',
+                reason: reason || 'Request to take extra class',
+                status: 'pending',
+                isIncoming: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            extraRequests.push(extraReq);
+            saveToLocalStorage();
+            closeExtraModal();
+            renderExtraRequests();
+            showToast(`📤 Extra class request sent to ${extraReq.targetTeacherName}`, "extra");
+        }
+
+        function renderExtraRequests() {
+            const container = document.getElementById('extraRequestsContainer');
+            if(!container) return;
+            
+            const allRequests = extraRequests;
+            if(allRequests.length === 0) {
+                container.innerHTML = '<div style="color:#64748b; padding:20px; text-align:center;"><i class="fas fa-calendar-plus" style="font-size:24px; display:block; margin-bottom:10px; color:#cbd5e1;"></i>No extra class requests yet.</div>';
+                return;
+            }
+            
+            const incoming = allRequests.filter(r => r.isIncoming === true);
+            const outgoing = allRequests.filter(r => r.isIncoming !== true);
+            
+            let html = '';
+            
+            if (incoming.length > 0) {
+                html += `<div class="section-title incoming-title"><i class="fas fa-arrow-left"></i> Incoming Extra Requests (${incoming.length}) - sent to you</div>`;
+                html += incoming.map(req => {
+                    const statusClass = req.status === 'approved' ? 'approved' : req.status === 'rejected' ? 'rejected' : '';
+                    const statusBadge = req.status === 'pending' ? 
+                        '<span class="status-badge status-pending">⏳ Pending</span>' : 
+                        req.status === 'approved' ? 
+                        '<span class="status-badge status-approved">✅ Approved</span>' : 
+                        '<span class="status-badge status-rejected">❌ Rejected</span>';
+                    
+                    return `<div class="extra-card incoming ${statusClass}">
+                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                                    <div>
+                                        <span class="request-type-badge incoming"><i class="fas fa-arrow-left"></i> Incoming</span>
+                                        <strong>${req.teacherName}</strong> wants to take <strong>${req.targetTeacherName}</strong>'s class
+                                    </div>
+                                    ${statusBadge}
+                                </div>
+                                <div style="margin-top:8px; font-size:13px; color:#64748b;">
+                                    📅 ${req.day} - 📚 ${req.subject}
+                                </div>
+                                <div style="font-size:12px; color:#94a3b8;">💬 ${req.reason}</div>
+                                ${req.status === 'pending' ? `
+                                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button class="approve-btn" onclick="approveExtra(${req.id})"><i class="fas fa-check"></i> Accept</button>
+                                    <button class="reject-btn" onclick="rejectExtra(${req.id})"><i class="fas fa-times"></i> Reject</button>
+                                </div>` : `
+                                <div style="margin-top:10px; font-size:12px; color:#94a3b8;">
+                                    ${req.status === 'approved' ? '✅ Accepted by you' : '❌ Rejected by you'} on ${new Date(req.updatedAt || req.createdAt).toLocaleDateString()}
+                                </div>`}
+                            </div>`;
+                }).join('');
+            }
+            
+            if (outgoing.length > 0) {
+                if (incoming.length > 0) html += `<div style="margin:20px 0;"><hr style="border-color:rgba(245, 158, 11, 0.2);"></div>`;
+                html += `<div class="section-title outgoing-title"><i class="fas fa-arrow-right"></i> Outgoing Extra Requests (${outgoing.length}) - sent by you</div>`;
+                html += outgoing.map(req => {
+                    const statusClass = req.status === 'approved' ? 'approved' : req.status === 'rejected' ? 'rejected' : '';
+                    const statusBadge = req.status === 'pending' ? 
+                        '<span class="status-badge status-pending">⏳ Pending</span>' : 
+                        req.status === 'approved' ? 
+                        '<span class="status-badge status-approved">✅ Approved</span>' : 
+                        '<span class="status-badge status-rejected">❌ Rejected</span>';
+                    
+                    return `<div class="extra-card outgoing ${statusClass}">
+                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                                    <div>
+                                        <span class="request-type-badge outgoing"><i class="fas fa-arrow-right"></i> Outgoing</span>
+                                        <strong>${req.teacherName}</strong> wants to take <strong>${req.targetTeacherName}</strong>'s class
+                                    </div>
+                                    ${statusBadge}
+                                </div>
+                                <div style="margin-top:8px; font-size:13px; color:#64748b;">
+                                    📅 ${req.day} - 📚 ${req.subject}
+                                </div>
+                                <div style="font-size:12px; color:#94a3b8;">💬 ${req.reason}</div>
+                                ${req.status === 'pending' ? `
+                                <div style="margin-top:10px; color:#f59e0b; font-size:12px;">
+                                    ⏳ Waiting for ${req.targetTeacherName} to respond
+                                </div>` : `
+                                <div style="margin-top:10px; font-size:12px; color:#94a3b8;">
+                                    ${req.status === 'approved' ? '✅ Approved by ${req.targetTeacherName}' : '❌ Rejected by ${req.targetTeacherName}'}
+                                </div>`}
+                            </div>`;
+                }).join('');
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function approveExtra(id) {
+            const req = extraRequests.find(r => r.id === id);
+            if(!req) return;
+            if(req.status !== 'pending') { showToast('Already processed','reject'); return; }
+            
+            req.status = 'approved';
+            req.updatedAt = new Date().toISOString();
+            saveToLocalStorage();
+            renderExtraRequests();
+            
+            const slot = sectionsData[req.section]?.[req.day]?.[req.slotIndex];
+            if(slot) {
+                slot.t = slot.t.replace(req.targetTeacherCode, req.teacherCode);
+                slot.status = 'extra';
+            }
+            
+            renderTimetable();
+            showToast(`✅ Extra class approved - ${req.teacherName} will take ${req.targetTeacherName}'s class`, "accepted");
+        }
+
+        function rejectExtra(id) {
+            const req = extraRequests.find(r => r.id === id);
+            if(!req) return;
+            if(req.status !== 'pending') { showToast('Already processed','reject'); return; }
+            req.status = 'rejected';
+            req.updatedAt = new Date().toISOString();
+            saveToLocalStorage();
+            renderExtraRequests();
+            showToast(`❌ Extra class request rejected`, "reject");
+        }
+
+        function closeExtraModal() {
+            document.getElementById('extraModal').classList.remove('show');
+        }
+
+        // ==================== EXCHANGE SYSTEM ====================
+        function openExchangeModal(day, index) {
+            const slot = sectionsData[currentSection][day][index];
+            if(!slot || slot.s==="LUNCH") { showToast("Cannot exchange","reject"); return; }
+            pendingExchange = { day, index };
+            const modal = document.getElementById('exchangeModal');
+            const targetTeacherSelect = document.getElementById('exchangeTargetTeacher');
+            const daySelect = document.getElementById('exchangeDay');
+            const slotSelect = document.getElementById('exchangeSlot');
+
+            const currentTeacherCode = getTeacherCodeFromSlot(day, index);
+            targetTeacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+            facultyList.forEach(f => {
+                if(f.code.toUpperCase() !== (currentTeacherCode || '').toUpperCase()) {
+                    targetTeacherSelect.innerHTML += `<option value="${f.code}">${f.name} (${f.code})</option>`;
+                }
+            });
+
+            daySelect.innerHTML = '<option value="">Select Day</option>';
+            const days = ['MON','TUE','WED','THU','FRI','SAT'];
+            days.forEach(d => daySelect.innerHTML += `<option value="${d}">${d}</option>`);
+            daySelect.value = day;
+
+            function populateSlotsForDay(selectedDay) {
+                slotSelect.innerHTML = '<option value="">Select Subject</option>';
+                if(selectedDay && sectionsData[currentSection][selectedDay]) {
+                    sectionsData[currentSection][selectedDay].forEach((s, idx) => {
+                        if(s.s && s.s !== "LUNCH") {
+                            const isCurrent = (selectedDay === day && idx === index);
+                            const label = isCurrent ? `⭐ ${idx+1}: ${s.s} (current)` : `${idx+1}: ${s.s} (${s.t})`;
+                            slotSelect.innerHTML += `<option value="${idx}" ${isCurrent ? 'style="background:#fef3c7;color:#92400e;"' : ''}>${label}</option>`;
+                        }
+                    });
+                }
+            }
+
+            populateSlotsForDay(day);
+
+            daySelect.onchange = function() {
+                const selectedDay = this.value;
+                populateSlotsForDay(selectedDay);
+            };
+
+            modal.classList.add('show');
+            
+            document.getElementById('sendRequestBtn').onclick = function() {
+                confirmExchangeRequest();
+            };
+        }
+
+        function confirmExchangeRequest() {
+            const targetTeacherCode = document.getElementById('exchangeTargetTeacher').value;
+            const targetDay = document.getElementById('exchangeDay').value;
+            const targetIndex = parseInt(document.getElementById('exchangeSlot').value);
+            
+            if(!targetTeacherCode || !targetDay || isNaN(targetIndex)) {
+                showToast("Please select all fields","reject");
+                return;
+            }
+            
+            const sourceSlot = sectionsData[currentSection][pendingExchange.day][pendingExchange.index];
+            const targetSlot = sectionsData[currentSection][targetDay][targetIndex];
+            
+            if(!sourceSlot || !targetSlot || sourceSlot.s==="LUNCH" || targetSlot.s==="LUNCH") {
+                showToast("Invalid slot","reject");
+                return;
+            }
+
+            if(pendingExchange.day === targetDay && pendingExchange.index === targetIndex) {
+                showToast("Cannot exchange with itself","reject");
+                return;
+            }
+
+            const fromTeacherCode = getTeacherCodeFromSlot(pendingExchange.day, pendingExchange.index) || 'UNKNOWN';
+            
+            const req = {
+                id: Date.now(),
+                fromTeacher: fromTeacherCode,
+                toTeacher: targetTeacherCode,
+                section: currentSection,
+                day: pendingExchange.day,
+                slotIndex: pendingExchange.index,
+                targetDay: targetDay,
+                targetIndex: targetIndex,
+                subject: sourceSlot.s,
+                status: 'pending',
+                fromDay: pendingExchange.day,
+                fromIndex: pendingExchange.index,
+                targetTeacherName: getTeacherName(targetTeacherCode),
+                isIncoming: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            exchangeRequests.push(req);
+            saveToLocalStorage();
+            closeModal();
+            renderTimetable();
+            renderExchangeNotifications();
+            showToast(`📤 Exchange request sent to ${getTeacherName(targetTeacherCode)}`, "exchange");
+        }
+
+        function closeModal() {
+            document.getElementById('exchangeModal').classList.remove('show');
+            pendingExchange = { day: null, index: null };
+        }
+
+        // ==================== RENDER EXCHANGE NOTIFICATIONS ====================
+        function renderExchangeNotifications() {
+            const container = document.getElementById('exchangeNotificationsContainer');
+            if(!container) return;
+            
+            const pendingRequests = exchangeRequests.filter(r => r.status === 'pending');
+            if(pendingRequests.length === 0) {
+                container.innerHTML = '<div style="color:#64748b; padding:20px; text-align:center;"><i class="fas fa-exchange-alt" style="font-size:24px; display:block; margin-bottom:10px; color:#cbd5e1;"></i>No pending exchange requests.</div>';
+                return;
+            }
+            
+            const incoming = pendingRequests.filter(r => r.isIncoming === true);
+            const outgoing = pendingRequests.filter(r => r.isIncoming !== true);
+            
+            let html = '';
+            
+            if (incoming.length > 0) {
+                html += `<div class="section-title incoming-title"><i class="fas fa-arrow-left"></i> Incoming Exchange Requests (${incoming.length}) - sent to you</div>`;
+                html += incoming.map(req => {
+                    return `<div class="notif-card incoming">
+                                <div style="flex:1;">
+                                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
+                                        <span class="request-type-badge incoming"><i class="fas fa-arrow-left"></i> Incoming</span>
+                                        <strong>${getTeacherName(req.fromTeacher)}</strong>
+                                        <span style="color:#64748b;">wants to exchange with</span>
+                                        <strong>${req.targetTeacherName}</strong>
+                                        <span style="background:#fef3c7; padding:2px 10px; border-radius:30px; font-size:11px; color:#92400e;">Sec ${req.section}</span>
+                                    </div>
+                                    <div style="font-size:13px; color:#64748b;">
+                                        📅 ${req.day} slot ${req.slotIndex+1} (${req.subject}) 
+                                        <span style="color:#94a3b8;">↔</span> 
+                                        ${req.targetDay} slot ${req.targetIndex+1}
+                                    </div>
+                                    <div style="font-size:11px; color:#94a3b8; margin-top:4px;">
+                                        Request from ${getTeacherName(req.fromTeacher)} • ${new Date(req.createdAt).toLocaleDateString()}
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px; margin-left:10px;">
+                                    <button class="approve-btn" onclick="acceptExchange(${req.id})"><i class="fas fa-check"></i> Accept</button>
+                                    <button class="reject-btn" onclick="rejectExchange(${req.id})"><i class="fas fa-times"></i> Reject</button>
+                                </div>
+                            </div>`;
+                }).join('');
+            }
+            
+            if (outgoing.length > 0) {
+                if (incoming.length > 0) html += `<div style="margin:20px 0;"><hr style="border-color:rgba(245, 158, 11, 0.2);"></div>`;
+                html += `<div class="section-title outgoing-title"><i class="fas fa-arrow-right"></i> Outgoing Exchange Requests (${outgoing.length}) - sent by you</div>`;
+                html += outgoing.map(req => {
+                    return `<div class="notif-card outgoing">
+                                <div style="flex:1;">
+                                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
+                                        <span class="request-type-badge outgoing"><i class="fas fa-arrow-right"></i> Outgoing</span>
+                                        <strong>${getTeacherName(req.fromTeacher)}</strong>
+                                        <span style="color:#64748b;">→</span>
+                                        <strong>${req.targetTeacherName}</strong>
+                                        <span style="background:#fef3c7; padding:2px 10px; border-radius:30px; font-size:11px; color:#92400e;">Sec ${req.section}</span>
+                                    </div>
+                                    <div style="font-size:13px; color:#64748b;">
+                                        📅 ${req.day} slot ${req.slotIndex+1} (${req.subject}) 
+                                        <span style="color:#94a3b8;">↔</span> 
+                                        ${req.targetDay} slot ${req.targetIndex+1}
+                                    </div>
+                                    <div style="font-size:11px; color:#94a3b8; margin-top:4px;">
+                                        Sent to ${req.targetTeacherName} • ${new Date(req.createdAt).toLocaleDateString()}
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px; margin-left:10px;">
+                                    <span class="exchange-status pending">⏳ Pending</span>
+                                </div>
+                            </div>`;
+                }).join('');
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function acceptExchange(id) {
+            const req = exchangeRequests.find(r => r.id === id);
+            if(!req) return;
+            if(req.status !== 'pending') { showToast('Already processed','reject'); return; }
+            
+            const sourceSlot = sectionsData[req.section][req.fromDay][req.fromIndex];
+            const targetSlot = sectionsData[req.section][req.targetDay][req.targetIndex];
+            if(!sourceSlot || !targetSlot) { showToast('Slot data missing','reject'); return; }
+            
+            const temp = { ...sourceSlot };
+            Object.assign(sourceSlot, { ...targetSlot, status: 'exchange' });
+            Object.assign(targetSlot, { ...temp, status: 'exchange' });
+            
+            req.status = 'accepted';
+            saveToLocalStorage();
+            renderTimetable();
+            renderExchangeNotifications();
+            showToast(`✅ Exchange accepted with ${getTeacherName(req.fromTeacher)}`, "accepted");
+        }
+
+        function rejectExchange(id) {
+            const req = exchangeRequests.find(r => r.id === id);
+            if(!req) return;
+            if(req.status !== 'pending') { showToast('Already processed','reject'); return; }
+            req.status = 'rejected';
+            saveToLocalStorage();
+            renderExchangeNotifications();
+            showToast(`❌ Exchange rejected`, "reject");
+        }
+
+        // ==================== NAVIGATION ====================
+        function selectSection(section) {
+            currentSection = section;
+            renderTimetable();
+        }
+
+        function switchPanel(panel, clickedButton) {
+            // Hide ALL panels first
+            document.querySelectorAll('.panel').forEach(p => {
+                p.classList.remove('active');
+            });
+
+            // Panel mapping
+            const panelMap = {
+                'personalTimetable': 'personalTimetablePanel',
+                'timetable': 'timetablePanel',
+                'leave': 'leavePanel',
+                'extra': 'extraPanel',
+                'exchangeNotifications': 'exchangeNotificationsPanel'
+            };
+
+            // Show ONLY selected panel
+            const selectedPanel = document.getElementById(panelMap[panel]);
+            if (selectedPanel) {
+                selectedPanel.classList.add('active');
+            }
+
+            // Personal Timetable:
+            // hide outer CSE Management header.
+            // Other sections:
+            // show outer CSE Management header.
+            const container = document.querySelector('.container');
+            if (container) {
+                if (panel === 'personalTimetable') {
+                    container.classList.add('personal-view');
+                } else {
+                    container.classList.remove('personal-view');
+                }
+            }
+
+            // Reset navigation buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Activate clicked button
+            if (clickedButton) {
+                clickedButton.classList.add('active');
+            }
+
+            // Render selected dynamic section
+            if (panel === 'timetable') {
+                renderTimetable();
+            } else if (panel === 'leave') {
+                addDummyRequests();
+                renderLeaveRequests();
+            } else if (panel === 'extra') {
+                addDummyRequests();
+                renderExtraRequests();
+            } else if (panel === 'exchangeNotifications') {
+                addDummyRequests();
+                renderExchangeNotifications();
+            }
+        }
+
+        // ==================== LOCAL STORAGE ====================
+        function saveToLocalStorage() {
+            localStorage.setItem('admin_timetable_sections', JSON.stringify(sectionsData));
+            localStorage.setItem('admin_faculty_list', JSON.stringify(facultyList));
+            localStorage.setItem('admin_leave_requests', JSON.stringify(leaveRequests));
+            localStorage.setItem('admin_extra_requests', JSON.stringify(extraRequests));
+            localStorage.setItem('admin_exchange_requests', JSON.stringify(exchangeRequests));
+            localStorage.setItem('admin_profile', JSON.stringify(profileData));
+        }
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('admin_timetable_sections');
+            if(saved) { const parsed=JSON.parse(saved); for(let sec of ['A','B','C','D']) { if(parsed[sec]) sectionsData[sec]=parsed[sec]; } }
+            if(!sectionsData.C || Object.keys(sectionsData.C).length===0) sectionsData.C=JSON.parse(JSON.stringify(sectionCTimetableEnhanced));
+            if(!sectionsData.D || Object.keys(sectionsData.D).length===0) sectionsData.D=JSON.parse(JSON.stringify(sectionDTimetableEnhanced));
+            const fac = localStorage.getItem('admin_faculty_list');
+            if(fac) facultyList = JSON.parse(fac);
+            const lr = localStorage.getItem('admin_leave_requests');
+            if(lr) leaveRequests = JSON.parse(lr);
+            const er = localStorage.getItem('admin_extra_requests');
+            if(er) extraRequests = JSON.parse(er);
+            const ex = localStorage.getItem('admin_exchange_requests');
+            if(ex) exchangeRequests = JSON.parse(ex);
+            const prof = localStorage.getItem('admin_profile');
+            if(prof) profileData = JSON.parse(prof);
+        }
+
+        // ==================== OTHER UI ====================
+        function saveCurrentTimetable(){ saveToLocalStorage(); showToast('✅ Saved Section '+currentSection, 'save'); }
+
+        // ============================================================
+        // FILTER FUNCTIONS
+        // ============================================================
+
+        document.getElementById('deptSelect').addEventListener('change', function() {
+            const dept = this.value;
+            const yearSelect = document.getElementById('yearSelect');
+            const semSelect = document.getElementById('semesterSelect');
+            const secSelect = document.getElementById('sectionSelect');
+
+            if (!dept) {
+                yearSelect.innerHTML = '<option value="">-- Select Year --</option>';
+                yearSelect.disabled = true;
+                semSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+                semSelect.disabled = true;
+                secSelect.innerHTML = '<option value="">-- Select Section --</option>';
+                secSelect.disabled = true;
+                updateDisplay();
+                return;
+            }
+
+            const years = departments[dept]?.years || [];
+            yearSelect.innerHTML = '<option value="">-- Select Year --</option>';
+            years.forEach(function(y) {
+                yearSelect.innerHTML += `<option value="${y}">${y} Year</option>`;
+            });
+            yearSelect.disabled = false;
+
+            semSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+            semSelect.disabled = true;
+            secSelect.innerHTML = '<option value="">-- Select Section --</option>';
+            secSelect.disabled = true;
+
+            updateDisplay();
+        });
+
+        document.getElementById('yearSelect').addEventListener('change', function() {
+            const dept = document.getElementById('deptSelect').value;
+            const year = this.value;
+            const semSelect = document.getElementById('semesterSelect');
+            const secSelect = document.getElementById('sectionSelect');
+
+            if (!dept || !year) {
+                semSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+                semSelect.disabled = true;
+                secSelect.innerHTML = '<option value="">-- Select Section --</option>';
+                secSelect.disabled = true;
+                updateDisplay();
+                return;
+            }
+
+            const sems = departments[dept]?.semesters[year] || [];
+            semSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+            sems.forEach(function(s) {
+                semSelect.innerHTML += `<option value="${s}">${s} Semester</option>`;
+            });
+            semSelect.disabled = false;
+
+            secSelect.innerHTML = '<option value="">-- Select Section --</option>';
+            secSelect.disabled = true;
+
+            updateDisplay();
+        });
+
+        document.getElementById('semesterSelect').addEventListener('change', function() {
+            const dept = document.getElementById('deptSelect').value;
+            const secSelect = document.getElementById('sectionSelect');
+
+            if (!dept) {
+                secSelect.innerHTML = '<option value="">-- Select Section --</option>';
+                secSelect.disabled = true;
+                updateDisplay();
+                return;
+            }
+
+            const sections = departments[dept]?.sections || [];
+            secSelect.innerHTML = '<option value="">-- Select Section --</option>';
+            sections.forEach(function(s) {
+                secSelect.innerHTML += `<option value="${s}">Section ${s}</option>`;
+            });
+            secSelect.disabled = false;
+
+            updateDisplay();
+        });
+
+        document.getElementById('sectionSelect').addEventListener('change', function() {
+            updateDisplay();
+        });
+
+        function updateDisplay() {
+            const dept = document.getElementById('deptSelect').value || '—';
+            const year = document.getElementById('yearSelect').value || '—';
+            const sem = document.getElementById('semesterSelect').value || '—';
+            const section = document.getElementById('sectionSelect').value || '—';
+
+            document.getElementById('displayDept').textContent = dept;
+            document.getElementById('displayYear').textContent = year + (year !== '—' ? ' Year' : '');
+            document.getElementById('displaySem').textContent = sem + (sem !== '—' ? ' Semester' : '');
+            document.getElementById('displaySection').textContent = section !== '—' ? 'Section ' + section : '—';
+        }
+
+        function showSelected() {
+            const dept = document.getElementById('deptSelect').value;
+            const year = document.getElementById('yearSelect').value;
+            const sem = document.getElementById('semesterSelect').value;
+            const section = document.getElementById('sectionSelect').value;
+
+            if (!dept || !year || !sem || !section) {
+                showToast('⚠️ Please select all fields: Department, Year, Semester, and Section', 'reject');
+                return;
+            }
+
+            updateDisplay();
+            showToast(`✅ Selected: ${dept} | ${year} Year | ${sem} Semester | Section ${section}`, 'accepted');
+            
+            const sectionMap = { 'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D' };
+            if (section in sectionMap) selectSection(section);
+        }
+
+        function initFilters() {
+            document.getElementById('deptSelect').value = 'CSE';
+            document.getElementById('deptSelect').dispatchEvent(new Event('change'));
+            setTimeout(function() {
+                document.getElementById('yearSelect').value = '4th';
+                document.getElementById('yearSelect').dispatchEvent(new Event('change'));
+                setTimeout(function() {
+                    document.getElementById('semesterSelect').value = '7th';
+                    document.getElementById('semesterSelect').dispatchEvent(new Event('change'));
+                    setTimeout(function() {
+                        document.getElementById('sectionSelect').value = 'D';
+                        updateDisplay();
+                    }, 100);
+                }, 100);
+            }, 100);
+        }
+
+        // ==================== ADD DUMMY REQUESTS ====================
+        function addDummyRequests() {
+            if (!leaveRequests.some(r => r.isIncoming === true && r.status === 'pending')) {
+                leaveRequests.push({
+                    id: Date.now() + 1000,
+                    teacherCode: "PRG",
+                    teacherName: "Mr. Prem Gautam",
+                    replacementCode: "AMS",
+                    replacementName: "Mr. Amol Sharma",
+                    replacementSubject: "TAFL",
+                    fromDate: "2026-08-15",
+                    toDate: "2026-08-16",
+                    reason: "Medical emergency - need to take leave",
+                    status: 'pending',
+                    isIncoming: true,
+                    createdAt: new Date().toISOString()
+                });
+                leaveRequests.push({
+                    id: Date.now() + 2000,
+                    teacherCode: "SAT",
+                    teacherName: "Mr. Sandeep Tyagi",
+                    replacementCode: "AMS",
+                    replacementName: "Mr. Amol Sharma",
+                    replacementSubject: "ESE",
+                    fromDate: "2026-08-18",
+                    toDate: "2026-08-18",
+                    reason: "Personal work - need to take leave",
+                    status: 'pending',
+                    isIncoming: true,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            if (!leaveRequests.some(r => r.isIncoming === false && r.status === 'pending')) {
+                leaveRequests.push({
+                    id: Date.now() + 3000,
+                    teacherCode: "AMS",
+                    teacherName: "Mr. Amol Sharma",
+                    replacementCode: "VAK",
+                    replacementName: "Mr. Varun Kumar",
+                    replacementSubject: "OOPJ",
+                    fromDate: "2026-08-20",
+                    toDate: "2026-08-21",
+                    reason: "Conference attendance",
+                    status: 'pending',
+                    isIncoming: false,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            if (!extraRequests.some(r => r.isIncoming === true && r.status === 'pending')) {
+                extraRequests.push({
+                    id: Date.now() + 4000,
+                    teacherCode: "NEK",
+                    teacherName: "Mr. Nek Chand",
+                    targetTeacherCode: "AMS",
+                    targetTeacherName: "Mr. Amol Sharma",
+                    section: 'D',
+                    day: 'MON',
+                    slotIndex: 0,
+                    subject: 'OS',
+                    reason: 'Want to take extra class for syllabus completion',
+                    status: 'pending',
+                    isIncoming: true,
+                    createdAt: new Date().toISOString()
+                });
+                extraRequests.push({
+                    id: Date.now() + 5000,
+                    teacherCode: "RIJ",
+                    teacherName: "Ms. Rishu Jain",
+                    targetTeacherCode: "AMS",
+                    targetTeacherName: "Mr. Amol Sharma",
+                    section: 'D',
+                    day: 'WED',
+                    slotIndex: 2,
+                    subject: 'CYS',
+                    reason: 'Need extra time to cover important topics',
+                    status: 'pending',
+                    isIncoming: true,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            if (!extraRequests.some(r => r.isIncoming === false && r.status === 'pending')) {
+                extraRequests.push({
+                    id: Date.now() + 6000,
+                    teacherCode: "AMS",
+                    teacherName: "Mr. Amol Sharma",
+                    targetTeacherCode: "PRG",
+                    targetTeacherName: "Mr. Prem Gautam",
+                    section: 'D',
+                    day: 'TUE',
+                    slotIndex: 1,
+                    subject: 'OOPJ',
+                    reason: 'Want to take extra class for practical session',
+                    status: 'pending',
+                    isIncoming: false,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            if (!exchangeRequests.some(r => r.isIncoming === true && r.status === 'pending')) {
+                exchangeRequests.push({
+                    id: Date.now() + 7000,
+                    fromTeacher: "PRG",
+                    toTeacher: "AMS",
+                    section: 'D',
+                    day: 'MON',
+                    slotIndex: 2,
+                    targetDay: 'WED',
+                    targetIndex: 0,
+                    subject: 'TAFL',
+                    status: 'pending',
+                    fromDay: 'MON',
+                    fromIndex: 2,
+                    targetTeacherName: "Mr. Amol Sharma",
+                    isIncoming: true,
+                    createdAt: new Date().toISOString()
+                });
+                exchangeRequests.push({
+                    id: Date.now() + 8000,
+                    fromTeacher: "SAT",
+                    toTeacher: "AMS",
+                    section: 'D',
+                    day: 'TUE',
+                    slotIndex: 0,
+                    targetDay: 'THU',
+                    targetIndex: 3,
+                    subject: 'ESE / MATHS',
+                    status: 'pending',
+                    fromDay: 'TUE',
+                    fromIndex: 0,
+                    targetTeacherName: "Mr. Amol Sharma",
+                    isIncoming: true,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            if (!exchangeRequests.some(r => r.isIncoming === false && r.status === 'pending')) {
+                exchangeRequests.push({
+                    id: Date.now() + 9000,
+                    fromTeacher: "AMS",
+                    toTeacher: "VAK",
+                    section: 'D',
+                    day: 'WED',
+                    slotIndex: 1,
+                    targetDay: 'FRI',
+                    targetIndex: 2,
+                    subject: 'OOPJ',
+                    status: 'pending',
+                    fromDay: 'WED',
+                    fromIndex: 1,
+                    targetTeacherName: "Mr. Varun Kumar",
+                    isIncoming: false,
+                    createdAt: new Date().toISOString()
+                });
+                exchangeRequests.push({
+                    id: Date.now() + 10000,
+                    fromTeacher: "AMS",
+                    toTeacher: "NEK",
+                    section: 'D',
+                    day: 'THU',
+                    slotIndex: 6,
+                    targetDay: 'MON',
+                    targetIndex: 0,
+                    subject: 'OS',
+                    status: 'pending',
+                    fromDay: 'THU',
+                    fromIndex: 6,
+                    targetTeacherName: "Mr. Nek Chand",
+                    isIncoming: false,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            saveToLocalStorage();
+        }
+
+        // ==================== DEFAULT PANEL ====================
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+        const personalPanel = document.getElementById('personalTimetablePanel');
+        if (personalPanel) personalPanel.classList.add('active');
+
+        const personalButton = document.querySelector('.nav-btn[onclick*="personalTimetable"]');
+        if (personalButton) personalButton.classList.add('active');
+
+        // ==================== INIT ====================
+        loadFromLocalStorage();
+        renderTimetable();
+        renderLeaveRequests();
+        renderExtraRequests();
+        addDummyRequests();
+        renderExchangeNotifications();
+        initFilters();
+
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('contextMenu');
+            if (menu && !menu.contains(e.target)) hideContextMenu();
+        });
+
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+            }
+        });
+
+        // Expose functions globally
+        window.switchPanel = switchPanel;
+        window.selectSection = selectSection;
+        window.markLeave = markLeave;
+        window.markExtra = markExtra;
+        window.openExchangeModal = openExchangeModal;
+        window.confirmExchangeRequest = confirmExchangeRequest;
+        window.closeModal = closeModal;
+        window.saveCurrentTimetable = saveCurrentTimetable;
+        window.approveLeave = approveLeave;
+        window.rejectLeave = rejectLeave;
+        window.openLeaveRequestModal = openLeaveRequestModal;
+        window.submitLeaveRequest = submitLeaveRequest;
+        window.closeLeaveModal = closeLeaveModal;
+        window.renderLeaveRequests = renderLeaveRequests;
+        window.renderExchangeNotifications = renderExchangeNotifications;
+        window.acceptExchange = acceptExchange;
+        window.rejectExchange = rejectExchange;
+        window.openExtraRequestModal = openExtraRequestModal;
+        window.submitExtraRequest = submitExtraRequest;
+        window.closeExtraModal = closeExtraModal;
+        window.renderExtraRequests = renderExtraRequests;
+        window.approveExtra = approveExtra;
+        window.rejectExtra = rejectExtra;
+        window.showContextMenu = showContextMenu;
+        window.hideContextMenu = hideContextMenu;
+        window.toggleProfileDropdown = toggleProfileDropdown;
+        window.openEditProfile = openEditProfile;
+        window.closeEditProfile = closeEditProfile;
+        window.saveProfileChanges = saveProfileChanges;
+        window.openChangePassword = openChangePassword;
+        window.closeChangePassword = closeChangePassword;
+        window.changePassword = changePassword;
+        window.handleLogout = handleLogout;
+        window.togglePassword = togglePassword;
+        window.showSelected = showSelected;
+        window.updateDisplay = updateDisplay;
+        window.addDummyRequests = addDummyRequests;
+    </script>
+</body>
+</html>

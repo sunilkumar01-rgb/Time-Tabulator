@@ -1,0 +1,3625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tabulator</title>
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #1a1a2e;
+            background-color: rgba(135, 206, 235, 0.35);
+            overflow-x: hidden;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            border-radius: 10px;
+        }
+
+        /* ============================================
+                   NAVBAR (Dark Theme)
+                   ============================================ */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 50px;
+            background: linear-gradient(90deg, rgba(3, 12, 24, 0.82), rgba(3, 12, 24, 0.28) 48%, rgba(3, 12, 24, 0.68)), url("navbar-background.png") center / cover no-repeat;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 2px solid rgba(255, 107, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover .logo-img {
+            transform: rotate(-8deg) scale(1.05);
+        }
+
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b00, #ff9500, #ffaa00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #aaaaaa;
+            font-weight: 500;
+            font-size: 15px;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2.5px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .nav-link:hover {
+            color: #ff9500;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-link.active {
+            color: #ff9500;
+        }
+
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .login-nav-btn {
+            display: inline-block;
+            padding: 10px 28px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            color: #ffffff;
+            text-decoration: none;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255, 107, 0, 0.3);
+        }
+
+        .login-nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 107, 0, 0.5);
+        }
+
+        /* ============================================
+                   SECTION 1: HERO (Warm Orange/Peach)
+                   ============================================ */
+        .hero-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px 50px 80px;
+            gap: 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 85vh;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, #fff5f0, #ffe8d6, #ffddd0);
+            border-radius: 0 0 40px 40px;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 107, 0, 0.12);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cc5500;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 107, 0, 0.15);
+        }
+
+        .eyebrow-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero-title {
+            font-size: 52px;
+            font-weight: 800;
+            line-height: 1.15;
+            color: #1a1a2e;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, #ff6b00, #ff9500, #ffaa00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 18px;
+            color: #5a4a3a;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 25px rgba(255, 107, 0, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px rgba(255, 107, 0, 0.5);
+        }
+
+        .btn-primary span {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-primary:hover span {
+            transform: translateX(5px);
+        }
+
+        .text-link {
+            color: #cc5500;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .text-link:hover {
+            color: #ff6b00;
+        }
+
+        .text-link span {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .text-link:hover span {
+            transform: translateX(4px);
+        }
+
+        .hero-proof {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 107, 0, 0.10);
+        }
+
+        .avatar-stack {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar-stack span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            color: #ffffff;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 13px;
+            margin-left: -8px;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 10px rgba(255, 107, 0, 0.15);
+        }
+
+        .avatar-stack span:first-child {
+            margin-left: 0;
+        }
+
+        .avatar-stack span:last-child {
+            background: linear-gradient(135deg, #ff9500, #ffaa00);
+        }
+
+        .hero-proof p {
+            font-size: 14px;
+            color: #5a4a3a;
+        }
+
+        .hero-proof p strong {
+            color: #1a1a2e;
+            display: block;
+        }
+
+        .hero-image {
+            flex: 1;
+            max-width: 620px;
+        }
+
+        /* ============================================
+                   DASHBOARD CARD - SKY BLUE + ORANGE GRADIENT
+                   ============================================ */
+        .dashboard-window {
+            background: linear-gradient(135deg, #87CEEB 0%, #87CEEB 50%, #ff6b00 50%, #ff9500 100%);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(255, 107, 0, 0.12);
+            border: 1px solid rgba(255, 107, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .dashboard-window:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 80px rgba(255, 107, 0, 0.15);
+        }
+
+        .window-inner {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .window-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .window-dots i {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e0d8d0;
+        }
+
+        .window-dots i:first-child { background: #ff6b6b; }
+        .window-dots i:nth-child(2) { background: #ffd93d; }
+        .window-dots i:last-child { background: #48dbfb; }
+
+        .window-top span {
+            font-size: 13px;
+            color: #1a1a2e;
+            font-weight: 500;
+        }
+
+        .window-top span b {
+            color: #ff6b00;
+        }
+
+        .window-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .window-body {
+            display: flex;
+            gap: 15px;
+            padding-top: 15px;
+        }
+
+        .window-sidebar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: rgba(248, 240, 234, 0.5);
+            border-radius: 14px;
+            font-size: 18px;
+            color: #8a7a6a;
+        }
+
+        .window-sidebar strong {
+            color: #ff6b00;
+            font-size: 14px;
+        }
+
+        .window-sidebar .side-active {
+            color: #ff6b00;
+        }
+
+        .schedule-area {
+            flex: 1;
+        }
+
+        .schedule-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .schedule-heading small {
+            font-size: 11px;
+            color: #5a4a3a;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .schedule-heading h3 {
+            font-size: 16px;
+            color: #1a1a2e;
+        }
+
+        .schedule-heading button {
+            background: none;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #5a4a3a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .schedule-heading button:hover {
+            border-color: #ff6b00;
+            color: #ff6b00;
+        }
+
+        .schedule-grid {
+            display: flex;
+            gap: 10px;
+        }
+
+        .time-labels {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 10px;
+            color: #5a4a3a;
+            font-weight: 600;
+            padding-top: 4px;
+            min-width: 40px;
+        }
+
+        .class-slots {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .class-card {
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .class-card:hover {
+            transform: scale(1.02);
+        }
+
+        .class-card.coral {
+            background: rgba(255, 107, 107, 0.12);
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .class-card.violet {
+            background: rgba(255, 107, 0, 0.10);
+            border-left: 3px solid #ff6b00;
+        }
+
+        .class-card.mint {
+            background: rgba(0, 184, 148, 0.10);
+            border-left: 3px solid #00b894;
+        }
+
+        .class-card small {
+            font-size: 10px;
+            color: #5a4a3a;
+            font-weight: 600;
+        }
+
+        .class-card strong {
+            display: block;
+            font-size: 13px;
+            color: #1a1a2e;
+        }
+
+        .class-card span {
+            font-size: 11px;
+            color: #5a4a3a;
+        }
+
+        .floating-notice {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            color: #ffffff;
+            border-radius: 50px;
+            font-size: 12px;
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .floating-notice span:first-child {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            font-size: 12px;
+        }
+
+        .floating-notice strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .floating-notice small {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        /* ============================================
+                   SECTION 2: ABOUT (Soft Blue/Cool)
+                   ============================================ */
+        .about-section {
+            padding: 80px 50px;
+            background: linear-gradient(135deg, #e8f4fd, #d4e8f7, #e0edf8);
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 38px;
+            font-weight: 800;
+            text-align: center;
+            color: #1a3a5a;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(135deg, #2d7fc1, #4a9fd8);
+            border-radius: 10px;
+            margin: 12px auto 0;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #4a6a8a;
+            font-size: 17px;
+            margin-bottom: 40px;
+        }
+
+        .about-content {
+            display: flex;
+            gap: 50px;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text p {
+            color: #2a4a6a;
+            line-height: 1.8;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .about-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2d7fc1, #4a9fd8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #4a6a8a;
+            font-weight: 500;
+        }
+
+        .about-image {
+            flex: 1;
+            position: relative;
+        }
+
+        .insight-card {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 25px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(45, 127, 193, 0.10);
+            backdrop-filter: blur(10px);
+        }
+
+        .insight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .insight-header span {
+            font-weight: 600;
+            color: #1a3a5a;
+        }
+
+        .insight-pill {
+            background: rgba(0, 184, 148, 0.10);
+            color: #00b894;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .bars {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            height: 100px;
+        }
+
+        .bars i {
+            flex: 1;
+            background: linear-gradient(180deg, #2d7fc1, #4a9fd8);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.6s ease;
+        }
+
+        .bars i:nth-child(1) { height: 42%; }
+        .bars i:nth-child(2) { height: 65%; }
+        .bars i:nth-child(3) { height: 53%; }
+        .bars i:nth-child(4) { height: 78%; }
+        .bars i:nth-child(5) { height: 63%; }
+        .bars i:nth-child(6) { height: 92%; }
+        .bars i:nth-child(7) { height: 74%; }
+
+        .bar-labels {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .bar-labels span {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: #4a6a8a;
+            font-weight: 600;
+        }
+
+        .insight-badge {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            background: #ffffff;
+            padding: 15px 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(45, 127, 193, 0.10);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .insight-badge span {
+            font-size: 24px;
+            color: #00b894;
+        }
+
+        .insight-badge strong {
+            display: block;
+            font-size: 20px;
+            color: #1a3a5a;
+        }
+
+        .insight-badge small {
+            font-size: 12px;
+            color: #4a6a8a;
+        }
+
+        /* ============================================
+                   SECTION 3: FEATURES (Soft Purple/Pink)
+                   ============================================ */
+        .features-section {
+            padding: 80px 50px;
+            background: linear-gradient(135deg, #f5eef8, #eee6f5, #f3ebf8);
+        }
+
+        .features-section .section-title {
+            color: #3a1a5a;
+        }
+
+        .features-section .section-title::after {
+            background: linear-gradient(135deg, #8b4ab8, #b07ad0);
+        }
+
+        .features-section .section-subtitle {
+            color: #6a4a8a;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 30px 25px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(139, 74, 184, 0.06);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(139, 74, 184, 0.08);
+            border-color: rgba(139, 74, 184, 0.12);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .feature-card img {
+            margin-bottom: 18px;
+            filter: drop-shadow(0 4px 10px rgba(139, 74, 184, 0.10));
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            color: #3a1a5a;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #6a4a8a;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* ============================================
+                   SECTION 4: FAQ (Soft Green/Mint)
+                   ============================================ */
+        .faq-section {
+            padding: 80px 50px;
+            background: linear-gradient(135deg, #e8f5f0, #d4efe8, #e0f2ed);
+        }
+
+        .faq-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-section .section-title {
+            color: #1a4a3a;
+        }
+
+        .faq-section .section-title::after {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+        }
+
+        .faq-container {
+            margin-top: 40px;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid rgba(0, 184, 148, 0.10);
+            padding: 16px 0;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover h3 {
+            color: #00b894;
+        }
+
+        .faq-question h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1a4a3a;
+            transition: color 0.3s ease;
+        }
+
+        .faq-arrow {
+            font-size: 20px;
+            color: #8ab8a8;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-arrow {
+            transform: rotate(180deg);
+            color: #00b894;
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+            color: #3a6a5a;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding-top: 12px;
+        }
+
+        /* ============================================
+                   FOOTER (Dark Theme)
+                   ============================================ */
+        .footer {
+            background: #0a0a0a;
+            color: #888888;
+            padding: 50px 50px 20px;
+            border-top: 2px solid rgba(255, 107, 0, 0.15);
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .footer-description {
+            color: #666666;
+            line-height: 1.7;
+            font-size: 14px;
+            max-width: 300px;
+        }
+
+        .footer-heading {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-link {
+            color: #666666;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-size: 14px;
+        }
+
+        .footer-link:hover {
+            color: #ff9500;
+        }
+
+        .contact-info {
+            color: #666666;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .footer-divider {
+            border: none;
+            border-top: 1px solid #1a1a1a;
+            margin: 30px 0 16px;
+        }
+
+        .copyright {
+            text-align: center;
+            color: #444444;
+            font-size: 13px;
+        }
+
+        /* ============================================
+                   LOGIN MODAL 
+                   ============================================ */
+        .login-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-modal.show {
+            display: flex;
+        }
+
+        .login-modal-content {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 32px;
+            padding: 32px 28px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: modalSlide 0.4s ease;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .login-modal-content::-webkit-scrollbar {
+            display: none;
+        }
+        .login-modal-content {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .login-modal-close {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.75);
+            color: #ffffff;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .login-modal-close:hover {
+            background: rgba(239, 68, 68, 0.8);
+            transform: rotate(90deg);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #ff6b00, #ff9500);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        .login-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0b1e33, #1e3a5f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-header p {
+            font-size: 12px;
+            color: #1e2b3c;
+            font-weight: 500;
+        }
+
+        .login-form-group {
+            margin-bottom: 18px;
+        }
+
+        .login-form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0b1f33;
+        }
+
+        .login-input-wrapper {
+            position: relative;
+        }
+
+        .login-input-wrapper svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: #1a3a5a;
+        }
+
+        .login-input-wrapper input,
+        .login-input-wrapper select {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 14px;
+            font-size: 14px;
+            color: #0b1f33;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .login-input-wrapper input::placeholder {
+            color: #1f3a5a;
+            opacity: 0.7;
+        }
+
+        .login-input-wrapper input:focus,
+        .login-input-wrapper select:focus {
+            border-color: #3b82f6;
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .login-btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #ff6b00;
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .login-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 0, 0.4);
+            background: #ff7a1a;
+        }
+
+        .login-btn-secondary {
+            width: 100%;
+            padding: 11px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 14px;
+            color: #0b1f33;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: #3b82f6;
+        }
+
+        .login-form-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            font-size: 12px;
+        }
+
+        .login-link {
+            color: #0b2b50;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+            background: none;
+            border: none;
+        }
+
+        .login-link:hover {
+            text-decoration: underline;
+            color: #1d4ed8;
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            margin: 22px 0 18px;
+            color: #1a344f;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.4);
+            margin: 0 12px;
+        }
+
+        .login-alert {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 18px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .login-alert.show {
+            display: flex;
+        }
+
+        .login-alert-success {
+            background: rgba(34, 197, 94, 0.25);
+            border: 1px solid #22c55e;
+            color: #0b2f1a;
+        }
+
+        .login-alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #4a0e0e;
+        }
+
+        .login-alert-info {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid #3b82f6;
+            color: #0b2b50;
+        }
+
+        .login-hidden {
+            display: none !important;
+        }
+
+        /* ===== LOGIN PAGE TEXT WHITE ===== */
+        .login-modal-content * {
+            color: #0e0d0d !important;
+        }
+
+        .login-modal-content .login-link {
+            color: #000000 !important;
+        }
+
+        .login-modal-content .login-link:hover {
+            color: #ffaa00 !important;
+        }
+
+        .login-modal-content .login-input-wrapper input,
+        .login-modal-content .login-input-wrapper select {
+            color: #ffffff !important;
+            background: rgba(2, 0, 0, 0.15) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .login-modal-content .login-input-wrapper input::placeholder {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+
+        .login-modal-content .login-input-wrapper svg {
+            color: rgba(9, 9, 9, 0.8) !important;
+        }
+
+        .login-modal-content .login-btn-secondary {
+            color: #120101 !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .login-modal-content .login-divider {
+            color: rgba(2, 0, 0, 0.7) !important;
+        }
+
+        .login-modal-content .login-divider::before,
+        .login-modal-content .login-divider::after {
+            background: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .login-modal-content .login-header h1 {
+            background: linear-gradient(135deg, #ffffff, #ffffff) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+
+        .login-modal-content .login-header p {
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        .login-modal-content .login-alert-success {
+            color: #ffffff !important;
+            background: rgba(34, 197, 94, 0.3) !important;
+        }
+
+        .login-modal-content .login-alert-error {
+            color: #ffffff !important;
+            background: rgba(239, 68, 68, 0.3) !important;
+        }
+
+        .login-modal-content .login-alert-info {
+            color: #ffffff !important;
+            background: rgba(59, 130, 246, 0.3) !important;
+        }
+
+        .login-modal-content .login-form-group label {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+        .login-modal-content .login-btn-primary {
+            color: #ffffff !important;
+        }
+
+        .login-modal-close {
+            color: #ffffff !important;
+        }
+
+        .credential-box {
+            margin-top: 16px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .credential-box h4 {
+            font-size: 12px;
+            color: #ffaa00;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .credential-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .credential-item .value {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .credential-item .highlight {
+            color: #ffaa00;
+        }
+
+        .divider-light {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin: 8px 0;
+        }
+
+        .badge-role {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-student {
+            background: #3b82f6;
+            color: white;
+        }
+        .badge-coordinator {
+            background: #f59e0b;
+            color: white;
+        }
+
+        /* ============================================
+                   STUDENT DASHBOARD (hidden by default)
+                   ============================================ */
+        .student-page {
+            display: none;
+            background: #f0f2f8;
+            min-height: 100vh;
+        }
+        .student-page.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            padding: 0 20px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-area h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .logo-area p {
+            font-size: 9px;
+            opacity: 0.8;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .profile-dropdown {
+            position: relative;
+        }
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+        }
+        .profile-info {
+            text-align: right;
+        }
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .profile-role {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+        .dropdown-arrow {
+            font-size: 10px;
+            transition: transform 0.2s;
+        }
+        .profile-dropdown.open .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            width: 300px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 200;
+        }
+        .profile-dropdown.open .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .dropdown-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #eef2f6;
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-radius: 20px 20px 0 0;
+        }
+        .dropdown-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+        }
+        .dropdown-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .dropdown-roll {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .dropdown-details {
+            padding: 16px;
+        }
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+        }
+        .detail-row svg {
+            color: #f59e0b;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .detail-label {
+            font-size: 11px;
+            color: #64748b;
+            flex: 1;
+        }
+        .detail-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .dropdown-footer {
+            padding: 12px 16px 20px;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .logout-btn:hover {
+            background: #fee2e2;
+        }
+        .dashboard-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .stat-info h4 {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .stat-info .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #facc1520, #f59e0b20);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f59e0b;
+        }
+        .welcome-banner {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .welcome-banner h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .welcome-banner p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .timetable-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .card-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-header h3 {
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .today-badge {
+            background: #f59e0b;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+        .timetable-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0 0 16px 0;
+        }
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            min-width: 900px;
+        }
+        .timetable th,
+        .timetable td {
+            border: 1px solid #f1f5f9;
+            padding: 10px 6px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .timetable th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .day-col {
+            background: #f1f5f9;
+            font-weight: 700;
+            width: 70px;
+        }
+        .bg-oopj { background: #FFF2CC; }
+        .bg-tafl { background: #FCE4D6; }
+        .bg-os { background: #CCEEFF; }
+        .bg-say { background: #B6D7A8; }
+        .bg-uhvp { background: #F4CCCC; }
+        .bg-cys { background: #D9EAD3; }
+        .bg-dsj { background: #FFFFFF; }
+        .bg-maths { background: #E2E3E5; }
+        .bg-lunch { background: #FFEBCC; }
+        .subject {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 11px;
+            display: block;
+        }
+        .teacher {
+            color: #e76f51;
+            font-size: 9px;
+            display: block;
+        }
+        .room {
+            color: #f59e0b;
+            font-size: 9px;
+            display: block;
+        }
+
+        /* ============================================
+                   COORDINATOR DASHBOARD
+                   ============================================ */
+        .coordinator-page {
+            display: none;
+            background: linear-gradient(145deg, #e9eff7 0%, #dbe4f0 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+        .coordinator-page.active {
+            display: block;
+        }
+        .coordinator-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        .hero-header {
+            background: linear-gradient(115deg, #0f172a 0%, #030b3fcd 100%);
+            padding: 1.8rem 2.5rem;
+            color: white;
+            border-bottom: 3px solid #facc15;
+        }
+        .hero-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .hero-header .header-chip {
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 40px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .tab-bar {
+            display: flex;
+            background: #f8fafd;
+            border-bottom: 1px solid #e2edf7;
+            padding: 0 1rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 1rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #4a5b7a;
+            cursor: pointer;
+            transition: 0.2s;
+            border-radius: 40px 40px 0 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn:hover {
+            background: #eef3fc;
+            color: #0f172a;
+        }
+        .tab-btn.active {
+            color: #f59e0b;
+            background: white;
+            border-bottom: 3px solid #f59e0b;
+            box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.02);
+        }
+        .tab-pane {
+            display: none;
+            padding: 2rem;
+            animation: fadeSlide 0.25s ease-out;
+        }
+        .tab-pane.active-pane {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid #eef2f8;
+            background: white;
+            box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.08);
+            margin-top: 1rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #f0f4fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: #1e2f4b;
+            border-bottom: 1px solid #e0e9f2;
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #ecf3f9;
+            vertical-align: middle;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .status-approved {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .status-pending {
+            background: #fff3e3;
+            color: #b45309;
+        }
+        .btn-icon {
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 32px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.8rem;
+            margin: 0 3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-view {
+            background: #eef2ff;
+            color: #2c5f9a;
+        }
+        .btn-view:hover {
+            background: #dce5fc;
+        }
+        .btn-approve {
+            background: #e1f7ea;
+            color: #1e6f3f;
+        }
+        .btn-approve:hover {
+            background: #c8f0d9;
+        }
+        .btn-reject {
+            background: #ffe6e5;
+            color: #bc3f2e;
+        }
+        .btn-reject:hover {
+            background: #ffd6d4;
+        }
+        .empty-row {
+            text-align: center;
+            padding: 2rem;
+            color: #6c7a91;
+            font-style: italic;
+        }
+        .action-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #0c2b4b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .subhead {
+            color: #4a627a;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.2s, opacity 0.2s;
+        }
+        .modal-overlay.active-modal {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-card {
+            background: white;
+            max-width: 520px;
+            width: 90%;
+            border-radius: 32px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transform: scale(0.96);
+            transition: transform 0.2s;
+        }
+        .active-modal .modal-card {
+            transform: scale(1);
+        }
+        .modal-header-ver {
+            background: #0f172a;
+            color: white;
+            padding: 1.2rem 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header-ver h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .close-modal {
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: 0.1s;
+            background: none;
+            border: none;
+            color: white;
+        }
+        .close-modal:hover {
+            opacity: 0.7;
+        }
+        .modal-body-ver {
+            padding: 1.8rem;
+        }
+        .details-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .detail-item {
+            display: flex;
+            border-bottom: 1px solid #eef2f8;
+            padding-bottom: 10px;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .detail-label-ver {
+            font-weight: 700;
+            color: #2c3e66;
+            width: 130px;
+        }
+        .detail-value-ver {
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        /* ============================================
+                   RESPONSIVE
+                   ============================================ */
+        @media (max-width: 1024px) {
+            .hero-section {
+                flex-direction: column;
+                padding: 40px 30px;
+                text-align: center;
+            }
+            .hero-content {
+                max-width: 100%;
+            }
+            .hero-actions {
+                justify-content: center;
+            }
+            .hero-proof {
+                justify-content: center;
+            }
+            .about-content {
+                flex-direction: column;
+            }
+            .about-stats {
+                justify-content: center;
+            }
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 12px 20px;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .nav-link {
+                font-size: 13px;
+            }
+            .logo-text {
+                font-size: 20px;
+            }
+            .logo-img {
+                width: 35px;
+                height: 35px;
+            }
+            .hero-title {
+                font-size: 32px;
+            }
+            .hero-section {
+                padding: 30px 20px;
+            }
+            .features-section,
+            .about-section,
+            .faq-section {
+                padding: 50px 20px;
+            }
+            .section-title {
+                font-size: 28px;
+            }
+            .about-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .footer-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .footer-description {
+                max-width: 100%;
+            }
+            .dashboard-window {
+                padding: 12px;
+            }
+            .window-body {
+                flex-direction: column;
+            }
+            .window-sidebar {
+                flex-direction: row;
+                justify-content: center;
+            }
+            .login-nav-btn {
+                padding: 8px 18px;
+                font-size: 13px;
+            }
+            .schedule-heading {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .login-modal-content {
+                padding: 24px 20px;
+                width: 95%;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 26px;
+            }
+            .hero-description {
+                font-size: 15px;
+            }
+            .login-modal-content {
+                padding: 20px 16px;
+            }
+            .btn-primary {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+            .logo-text {
+                font-size: 16px;
+            }
+            .logo-img {
+                width: 30px;
+                height: 30px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR WITH IMAGE ===== -->
+    <div class="navbar" id="mainNavbar">
+        <a href="#" class="logo" onclick="showHome(); return false;">
+            <span class="logo-text">Time Tabulator</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="#" onclick="showHome(); return false;" class="nav-link active" id="homeNavLink">Home</a>
+            <a href="#about" class="nav-link">About</a>
+            <a href="#features" class="nav-link">Features</a>
+            <a href="#" onclick="openLogin(); return false;" class="login-nav-btn" id="loginNavBtn">Login</a>
+        </div>
+    </div>
+
+    <!-- ===== HOME CONTENT ===== -->
+    <div id="homeContent">
+
+        <!-- ===== SECTION 1: HERO ===== -->
+        <div class="hero-section">
+            <div class="hero-content">
+                <div class="eyebrow">
+                    <span class="eyebrow-dot"></span> One calm workspace for every campus
+                </div>
+                <h1 class="hero-title">
+                    Make every minute of campus life count.
+                    <span aria-hidden="true">Make every minute of campus life count.</span>
+                </h1>
+                <p class="hero-description">
+                    Time Tabulator brings students, faculty, and administrators onto one beautifully simple timetable platform.
+                </p>
+                <div class="hero-actions">
+                    <a href="#" class="btn-primary" onclick="openLogin(); return false;">
+                        Get Started <span>→</span>
+                    </a>
+                    <a href="#features" class="text-link">
+                        Explore features <span>↗</span>
+                    </a>
+                </div>
+                <div class="hero-proof">
+                    <div class="avatar-stack">
+                        <span>AS</span>
+                        <span>RK</span>
+                        <span>PM</span>
+                        <span>+</span>
+                    </div>
+                    <p>
+                        <strong>Built for busy campuses</strong>
+                        Less confusion. More time to teach.
+                    </p>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <div class="dashboard-window">
+                    <div class="window-inner">
+                        <div class="window-top">
+                            <div class="window-dots">
+                                <i></i><i></i><i></i>
+                            </div>
+                            <span>Good morning, Priya <b>✦</b></span>
+                            <div class="window-avatar">P</div>
+                        </div>
+                        <div class="window-body">
+                            <div class="window-sidebar">
+                                <strong>TS</strong>
+                                <span class="side-active">▦</span>
+                                <span>◫</span>
+                                <span>◌</span>
+                                <span>⚙</span>
+                            </div>
+                            <div class="schedule-area">
+                                <div class="schedule-heading">
+                                    <div>
+                                        <small>MONDAY, 12 AUGUST</small>
+                                        <h3>Your day at a glance</h3>
+                                    </div>
+                                    <button>Week view <span>⌄</span></button>
+                                </div>
+                                <div class="schedule-grid">
+                                    <div class="time-labels">
+                                        <span>09:00</span>
+                                        <span>10:00</span>
+                                        <span>11:00</span>
+                                        <span>12:00</span>
+                                    </div>
+                                    <div class="class-slots">
+                                        <div class="class-card coral">
+                                            <small>09:00 — 10:00</small>
+                                            <strong>Data Structures</strong>
+                                            <span>Room 204 · Dr. Mehta</span>
+                                        </div>
+                                        <div class="class-card violet">
+                                            <small>10:15 — 11:15</small>
+                                            <strong>Visual Design</strong>
+                                            <span>Studio 3 · Ms. Shah</span>
+                                        </div>
+                                        <div class="class-card mint">
+                                            <small>11:30 — 12:30</small>
+                                            <strong>Open study block</strong>
+                                            <span>Library · Available</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="floating-notice">
+                            <span>✓</span>
+                            <div>
+                                <strong>Schedule updated</strong>
+                                <small>Room 204 confirmed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 2: ABOUT ===== -->
+        <div id="about" class="about-section">
+            <div class="about-container">
+                <h2 class="section-title">About Time Tabulator</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>
+                            Time Tabulator is a revolutionary Smart Timetable Management System designed to transform
+                            how educational institutions manage their academic schedules. Built with cutting-edge
+                            technology and user-centric design, we aim to eliminate scheduling conflicts and
+                            streamline communication between students, faculty, and administrators.
+                        </p>
+                        <p>
+                            Our platform offers real-time updates, intelligent lecture exchange mechanisms,
+                            and instant notifications to ensure everyone stays informed about schedule changes.
+                            Whether you're a student trying to keep track of your classes or a faculty member
+                            managing multiple sections, Time Tabulator provides the tools you need for seamless
+                            academic coordination.
+                        </p>
+                        <div class="about-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">500+</span>
+                                <span class="stat-label">Educational Institutes</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">50K+</span>
+                                <span class="stat-label">Active Users</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">98%</span>
+                                <span class="stat-label">Satisfaction Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="about-image">
+                        <div class="insight-card">
+                            <div class="insight-header">
+                                <span>Weekly overview</span>
+                                <span class="insight-pill">+18.4%</span>
+                            </div>
+                            <div class="bars">
+                                <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                            </div>
+                            <div class="bar-labels">
+                                <span>M</span><span>T</span><span>W</span><span>T</span>
+                                <span>F</span><span>S</span><span>S</span>
+                            </div>
+                        </div>
+                        <div class="insight-badge">
+                            <span>↗</span>
+                            <div>
+                                <strong>92%</strong>
+                                <small>on-time updates</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 3: FEATURES ===== -->
+        <div id="features" class="features-section">
+            <h2 class="section-title">Key Features</h2>
+            <p class="section-subtitle">Everything you need for seamless academic coordination</p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <img src="https://img.icons8.com/?size=120&id=dSgwt6I4t2HK&format=png" width="70" alt="dynamic">
+                    <h3>Dynamic Timetable</h3>
+                    <p>Real-time updates for schedules. Section-wise and faculty-wise views. Daily and weekly timetable access.</p>
+                </div>
+
+                <div class="feature-card">
+                    <img src="https://cdn-icons-png.flaticon.com/128/3081/3081559.png" width="70" alt="student view">
+                    <h3>Student Timetable View</h3>
+                    <p>Students can view their schedules. Shows subject, teacher, classroom. Highlights current and upcoming classes.</p>
+                </div>
+
+                <div class="feature-card">
+                    <img src="https://cdn-icons-png.flaticon.com/128/3135/3135715.png" width="70" alt="faculty">
+                    <h3>Faculty Dashboard</h3>
+                    <p>Teachers manage lectures easily. View and update schedules. Improves coordination and efficiency.</p>
+                </div>
+
+                <div class="feature-card">
+                    <img src="https://cdn-icons-png.flaticon.com/128/4226/4226804.png" width="70" alt="exchange">
+                    <h3>Lecture Exchange</h3>
+                    <p>Request lecture swaps easily. Accept or reject exchange requests. Automatic timetable updates after approval.</p>
+                </div>
+
+                <div class="feature-card">
+                    <img src="https://cdn-icons-png.flaticon.com/128/190/190411.png" width="70" alt="notifications">
+                    <h3>Real-Time Notifications</h3>
+                    <p>Instant alerts for class updates. Lecture exchange notifications. Room and schedule change alerts.</p>
+                </div>
+
+                <div class="feature-card">
+                    <img src="https://cdn-icons-png.flaticon.com/128/1065/1065710.png" width="70" alt="responsive">
+                    <h3>Responsive Design</h3>
+                    <p>Works on mobile and desktop. User-friendly interface design. Accessible anytime and anywhere.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 4: FAQ ===== -->
+        <div id="faq" class="faq-section">
+            <div class="faq-wrapper">
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <div class="faq-container">
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>What is Time Tabulator?</h3>
+                            <span class="faq-arrow">⌄</span>
+                        </div>
+                        <p class="faq-answer">
+                            It is a web-based platform designed to manage academic schedules efficiently.
+                            It provides real-time timetable updates for students and teachers. It improves
+                            communication and coordination between faculty members. It reduces confusion
+                            related to schedule changes. Overall, it enhances productivity and saves valuable time.
+                        </p>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Can teachers exchange lectures?</h3>
+                            <span class="faq-arrow">⌄</span>
+                        </div>
+                        <p class="faq-answer">
+                            Yes, teachers can request lecture exchanges with other faculty members. The
+                            requested teacher can accept or reject the request. Once approved, the timetable
+                            is automatically updated. This system reduces scheduling conflicts and manual effort.
+                            It also provides flexibility in managing lectures.
+                        </p>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Is the system real-time?</h3>
+                            <span class="faq-arrow">⌄</span>
+                        </div>
+                        <p class="faq-answer">
+                            Yes, the system works completely in real-time. Any change made by teachers is
+                            instantly reflected for students. Notifications are sent immediately without delay.
+                            This ensures accurate and updated information at all times. It helps avoid confusion
+                            and miscommunication.
+                        </p>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Can students easily access their timetable?</h3>
+                            <span class="faq-arrow">⌄</span>
+                        </div>
+                        <p class="faq-answer">
+                            Students can easily access their timetable through the system. It displays subject
+                            names, teacher details, and classroom information. The interface highlights current
+                            and upcoming lectures. It is simple, clean, and user-friendly. Students can use it
+                            on any device.
+                        </p>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Does the system provide notifications?</h3>
+                            <span class="faq-arrow">⌄</span>
+                        </div>
+                        <p class="faq-answer">
+                            Yes, the system provides real-time notifications for users. It alerts about class
+                            cancellations and schedule changes. Lecture exchange updates are also notified
+                            instantly. This keeps everyone informed at the right time. It improves overall
+                            coordination.
+                        </p>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Is the system mobile friendly?</h3>
+                            <span class="faq-arrow">⌄</span>
+                        </div>
+                        <p class="faq-answer">
+                            Yes, the system is fully responsive and mobile-friendly. It works smoothly on
+                            smartphones, tablets, and desktops. The layout automatically adjusts according to
+                            screen size. It ensures a seamless user experience. Users can access it anytime
+                            and anywhere.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== LOGIN MODAL ===== -->
+    <div id="loginPage" class="login-modal" role="dialog" aria-modal="true" aria-label="Login">
+        <div class="login-modal-content">
+            <button type="button" class="login-modal-close" onclick="closeLoginModal()" aria-label="Close login">×</button>
+
+            <div class="login-header">
+                <div class="login-logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 2v4"></path><path d="M16 2v4"></path><rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                        <path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path>
+                        <path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path>
+                    </svg>
+                </div>
+                <h1>Time Tabulator</h1>
+                <p>Academic Portal Login</p>
+            </div>
+
+            <div id="loginAlert" class="login-alert"></div>
+
+            <!-- LOGIN FORM -->
+            <div id="loginForm">
+                <form onsubmit="handleLogin(event)">
+                    <div class="login-form-group">
+                        <label>Email Address</label>
+                        <div class="login-input-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                            <input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="username" required>
+                        </div>
+                    </div>
+                    <div class="login-form-group">
+                        <label>Password</label>
+                        <div class="login-input-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>                        
+                        </div>
+                    </div>
+                    <button type="submit" class="login-btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                        Log In
+                    </button>
+                    <div class="login-form-footer">
+                        <button type="button" class="login-link" onclick="showForgotPassword(event)">Forgot Password?</button>
+                        <button type="button" class="login-link" onclick="showSignup(event)">Create new account</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SIGNUP FORM -->
+            <div id="signupForm" class="login-hidden">
+                <form onsubmit="handleSignup(event)">
+                    <div class="login-form-group">
+                        <label>Select Role</label>
+                        <div class="login-input-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            <select id="signupRole" required>
+                                <option value="">-- Select Role --</option>
+                                <option value="cc">CC</option>
+                                <option value="dr">DR</option>
+                                <option value="faculty">Faculty</option>
+                                <option value="hr">HR</option>
+                                <option value="student">Student</option>
+                                <option value="timetable">Timetable Committee</option>
+                                <option value="hod">HOD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="login-form-group">
+                        <label>Full Name</label>
+                        <div class="login-input-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <input type="text" id="signupName" placeholder="Full name" required>
+                        </div>
+                    </div>
+                    <div class="login-form-group">
+                        <label>Email Address</label>
+                        <div class="login-input-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                            <input type="email" id="signupEmail" placeholder="email@university.edu" required>
+                        </div>
+                    </div>
+                    <div class="login-form-group">
+                        <label>Password</label>
+                        <div class="login-input-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <input type="password" id="signupPassword" placeholder="Create password (min 4 chars)" required>
+                        </div>
+                    </div>
+                    <div class="login-form-group">
+                        <label>Confirm Password</label>
+                        <div class="login-input-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <input type="password" id="signupConfirmPassword" placeholder="Confirm password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="login-btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                        Create Account
+                    </button>
+                    <div class="login-form-footer">
+                        <button type="button" class="login-link" onclick="showLogin(event)">← Back to Login</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- FORGOT PASSWORD FORM -->
+            
+<div id="forgotForm" class="login-hidden">
+
+    <!-- Step 1: Enter Email -->
+    <div id="forgotEmailStep">
+        <form onsubmit="handleForgotPassword(event)">
+
+            <div class="login-form-group">
+                <label>Email Address</label>
+                <div class="login-input-wrapper">
+                    <input type="email" id="forgotEmail"
+                        placeholder="Enter your registered email" required>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn-primary">
+                Send OTP
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Step 2: Verify OTP -->
+    <div id="verifyOtpStep" class="login-hidden">
+        <form onsubmit="handleVerifyOtp(event)">
+
+            <div class="login-form-group">
+                <label>Enter OTP</label>
+                <div class="login-input-wrapper">
+                    <input type="text" id="resetOtp"
+                        placeholder="Enter 6-digit OTP"
+                        maxlength="6" inputmode="numeric" required>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn-primary">
+                Verify OTP
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Step 3: Reset Password -->
+    <div id="resetPasswordStep" class="login-hidden">
+        <form onsubmit="handleResetPassword(event)">
+
+            <div class="login-form-group">
+                <label>New Password</label>
+                <div class="login-input-wrapper">
+                    <input type="password" id="newPassword"
+                        placeholder="Enter new password" required>
+                </div>
+            </div>
+
+            <div class="login-form-group">
+                <label>Confirm Password</label>
+                <div class="login-input-wrapper">
+                    <input type="password" id="confirmPassword"
+                        placeholder="Confirm new password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn-primary">
+                Reset Password
+            </button>
+
+        </form>
+    </div>
+
+    <div class="login-form-footer">
+        <button type="button" class="login-link"
+            onclick="showLogin(event)">
+            ← Back to Login
+        </button>
+    </div>
+
+</div>
+
+            <button class="login-btn-secondary" onclick="showGoogleLogin()" style="margin-top:8px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                Continue with Google
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== STUDENT DASHBOARD ===== -->
+    <div id="studentDashboard" class="student-page">
+        <div class="dashboard-header">
+            <div class="logo-area">
+                <div style="background:rgba(255,255,255,0.2);padding:6px;border-radius:10px;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 2v4"></path><path d="M16 2v4"></path>
+                        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                        <path d="M3 10h18"></path><path d="M8 14h.01"></path>
+                        <path d="M12 14h.01"></path><path d="M16 14h.01"></path>
+                        <path d="M8 18h.01"></path><path d="M12 18h.01"></path>
+                        <path d="M16 18h.01"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2>Smart Timetable</h2>
+                    <p>CSE Dept</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="profile-trigger">
+                        <div class="profile-info">
+                            <div class="profile-name" id="dashName">Aarav Sharma</div>
+                            <div class="profile-role">Student</div>
+                        </div>
+                        <div class="profile-avatar" id="dashAvatar">AS</div>
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar" id="dashDropdownAvatar">AS</div>
+                            <div class="dropdown-name" id="dashDropdownName">Aarav Sharma</div>
+                            <div class="dropdown-roll" id="dashRoll">2402920100001</div>
+                        </div>
+                        <div class="dropdown-details">
+                            <div class="detail-row">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                                <span class="detail-label">Email</span>
+                                <span class="detail-value" id="emailValue">aarav.sharma@edu.in</span>
+                            </div>
+                            <div class="detail-row">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                                <span class="detail-label">Semester</span>
+                                <span class="detail-value" id="semesterValue">3rd Sem</span>
+                            </div>
+                            <div class="detail-row">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                <span class="detail-label">Section</span>
+                                <span class="detail-value" id="sectionValue">A</span>
+                            </div>
+                            <div class="detail-row">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <span class="detail-label">Batch</span>
+                                <span class="detail-value" id="batchValue">2024-2028</span>
+                            </div>
+                        </div>
+                        <div class="dropdown-footer">
+                            <button class="logout-btn" id="studentLogoutBtn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-main">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info"><h4>Total Lectures</h4><div class="stat-value">38</div></div>
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h4>Today's Lectures</h4><div class="stat-value" id="todayCount">8</div></div>
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h4>Current Lecture</h4><div class="stat-value" style="font-size:14px;">10:20 AM - 11:10 AM</div></div>
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h4>Next Lecture</h4><div class="stat-value" style="font-size:14px;">11:10 AM - 12:00 PM</div></div>
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-banner">
+                <h3 id="welcomeMsg">Welcome, Aarav!</h3>
+                <p>Stay updated with your daily schedule</p>
+            </div>
+
+            <div class="timetable-card">
+                <div class="card-header">
+                    <h3>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        Weekly Timetable
+                    </h3>
+                    <div class="today-badge" id="todayBadge">Today: monday</div>
+                </div>
+                <div class="timetable-wrapper">
+                    <table class="timetable" id="mainTimetable">
+                        <thead>
+                            <tr>
+                                <th>Day</th><th>09:30-10:20</th><th>10:20-11:10</th><th>11:10-12:00</th>
+                                <th>12:00-12:50</th><th>12:50-1:30</th><th>1:30-2:20</th>
+                                <th>02:20-3:10</th><th>03:10-4:00</th><th>04:00-4:50</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timetableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== COORDINATOR DASHBOARD ===== -->
+    <div id="coordinatorDashboard" class="coordinator-page">
+        <div class="coordinator-container">
+            <div class="hero-header">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <h1>Class Coordinator</h1>
+                    <button class="logout-btn" id="coordinatorLogoutBtn" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.2);padding:8px 20px;border-radius:40px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        Logout
+                    </button>
+                </div>
+                <button class="-chip" id="cseChip">CSE</button>
+                <button class="header-chip" id="yearChip">2th Year</button>
+                <button class="header-chip" id="semesterChip">4th Semester</button>
+                <button class="header-chip" id="sectionChip">Section A</button>
+                <button class="header-chip" id="groupChip"> G1</button>
+            </div>
+            <div class="tab-bar">
+                <button class="tab-btn active" data-tab="existingTab">📋 Existing Students</button>
+                <button class="tab-btn" data-tab="approvedTab">✅ Approved</button>
+                <button class="tab-btn" data-tab="pendingTab">⏳ Pending Approvals</button>
+            </div>
+            <div id="existingTab" class="tab-pane active-pane">
+                <h2>Class Roster · Existing Students</h2>
+                <div class="subhead">All enrolled students (approved & active)</div>
+                <div class="table-wrapper" id="existingTableWrapper"></div>
+            </div>
+            <div id="approvedTab" class="tab-pane">
+                <h2>Approved Students</h2>
+                <div class="subhead">Students who have been granted approval</div>
+                <div class="table-wrapper" id="approvedTableWrapper"></div>
+            </div>
+            <div id="pendingTab" class="tab-pane">
+                <h2>Pending Approval Requests</h2>
+                <div class="subhead">New signups waiting for your decision</div>
+                <div class="table-wrapper" id="pendingTableWrapper"></div>
+            </div>
+        </div>
+
+        <div id="detailModal" class="modal-overlay">
+            <div class="modal-card">
+                <div class="modal-header-ver">
+                    <h3>Student Full Detheaderails</h3>
+                    <button class="close-modal" id="closeModalBtn">&times;</button>
+                </div>
+                <div class="modal-body-ver" id="modalStudentContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2 class="footer-logo">Time Tabulator</h2>
+                <p class="footer-description">
+                    Time Tabulator to efficiently manage schedules, exchange lectures,
+                    and get real-time updates for students and faculty.
+                </p>
+            </div>
+
+            <div class="footer-section">
+                <h3 class="footer-heading">Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#" onclick="showHome()" class="footer-link">Home</a></li>
+                    <li><a href="#about" class="footer-link" onclick="closeAndScroll('about')">About</a></li>
+                    <li><a href="#features" class="footer-link" onclick="closeAndScroll('features')">Features</a></li>
+                    <li><a href="#faq" class="footer-link" onclick="closeAndScroll('faq')">FAQ</a></li>
+                    <li><a href="#" onclick="openLogin(); return false;" class="footer-link">Login</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3 class="footer-heading">Contact</h3>
+                <p class="contact-info">
+                    Email: support@timetabulator.com <br>
+                    Phone: +91 98765 43210
+                </p>
+            </div>
+        </div>
+
+        <hr class="footer-divider">
+        <p class="copyright">© 2026 Time Tabulator. All rights reserved.</p>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ============================================================
+        // DATA - STUDENT ROSTER & COORDINATOR
+        // ============================================================
+        const STUDENT_ROSTER = [
+            { id: 's1', email: 'aarav.sharma@edu.in', name: 'Aarav Sharma', roll: '2402920100001', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'APPROVED' },
+            { id: 's2', email: 'ishita.v@edu.in', name: 'Ishita Verma', roll: '2402920100002', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'APPROVED' },
+            { id: 's3', email: 'reyansh.n@edu.in', name: 'Reyansh Nair', roll: '2402920100003', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'APPROVED' },
+            { id: 's4', email: 'ananya.p@edu.in', name: 'Ananya Patil', roll: '2402920100004', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'APPROVED' },
+            { id: 's5', email: 'devansh.m@edu.in', name: 'Devansh Mehta', roll: '2402920100005', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'APPROVED' },
+            { id: 's6', email: 'kiara.s@edu.in', name: 'Kiara Singh', roll: '2402920100006', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'APPROVED' }
+        ];
+
+        const PENDING_STUDENTS = [
+            { id: 'p1', email: 'nidhi.k@edu.in', name: 'Nidhi Kulkarni', roll: '2402920100007', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'PENDING' },
+            { id: 'p2', email: 'rohan.g@edu.in', name: 'Rohan Gupta', roll: '2402920100008', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'PENDING' },
+            { id: 'p3', email: 'sanya.m@edu.in', name: 'Sanya Malhotra', roll: '2402920100009', section: 'A', semester: '3rd Sem', batch: '2024-2028', status: 'PENDING' }
+        ];
+
+        let allStudents = [...STUDENT_ROSTER, ...PENDING_STUDENTS];
+
+        
+
+        const studentMap = {};
+        STUDENT_ROSTER.forEach(s => { studentMap[s.email.toLowerCase()] = s; });
+        PENDING_STUDENTS.forEach(s => { studentMap[s.email.toLowerCase()] = s; });
+
+        const days = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
+        const defaultTimetable = {
+            MON: [{ s: 'OOPJ', t: 'Mr. Amol Sharma', e: '' }, { s: 'CYS / PYP', t: 'Ms. Rishu Jain', e: 'F-210' }, { s: 'TAFL', t: 'Mr. Prem Kishor Gautam', e: '' }, { s: 'ESE / MATHS', t: 'Mr. Sandeep Tyagi', e: 'F-210' }, { s: 'LUNCH', t: '', e: '' }, { s: 'APT', t: 'Mr. Deepak Sharma', e: '' }, { s: 'SAY', t: '', e: '' }, { s: 'PROJECT', t: '', e: '' }, { s: 'PROJECT', t: '', e: '' }],
+            TUE: [{ s: 'ESE / MATHS', t: 'Mr. Sandeep Tyagi', e: 'F-210' }, { s: 'TAFL', t: 'Mr. Prem Kishor Gautam', e: '' }, { s: 'CSW-G1', t: 'Mr. Mayank Parashar', e: 'F-406A' }, { s: 'WDJ-G2', t: 'Ms. Ritika Garg', e: 'F-406B' }, { s: 'LUNCH', t: '', e: '' }, { s: 'SOS', t: 'Ms. Priya Chaudhary', e: '' }, { s: 'OS', t: 'Dr. Suneet Shukla', e: '' }, { s: 'CYS / PYP', t: 'Ms. Rishu Jain', e: 'F-210' }, { s: 'UHVPE', t: 'Ms. Lekhika Prakash', e: 'F-210' }],
+            WED: [{ s: 'OS', t: 'Dr. Suneet Shukla', e: '' }, { s: 'OOPJ', t: 'Mr. Amol Sharma', e: '' }, { s: 'OSL', t: 'Dr. Suneet Shukla', e: 'F-404A' }, { s: 'OOPJL', t: 'Ms. Rishu Jain', e: 'F-404B' }, { s: 'LUNCH', t: '', e: '' }, { s: 'DSJ', t: 'Mr. Amol Sharma', e: 'F-204' }, { s: 'DSJ', t: 'Mr. Amol Sharma', e: 'F-204' }, { s: 'TAFL', t: 'Mr. Prem Kishor Gautam', e: '' }, { s: 'ESE / MATHS', t: 'Mr. Sandeep Tyagi', e: 'F-210' }],
+            THU: [{ s: 'OOPJ', t: 'Mr. Amol Sharma', e: '' }, { s: 'TAFL', t: 'Mr. Prem Kishor Gautam', e: '' }, { s: 'OSL', t: 'Dr. Suneet Shukla', e: 'F-404A' }, { s: 'OOPJL', t: 'Ms. Rishu Jain', e: 'F-404B' }, { s: 'LUNCH', t: '', e: '' }, { s: 'CYS / PYP', t: 'Ms. Rishu Jain', e: 'F-210' }, { s: 'OS', t: 'Dr. Suneet Shukla', e: '' }, { s: 'OOPJ', t: 'Mr. Amol Sharma', e: '' }, { s: 'ESE / MATHS', t: 'Mr. Sandeep Tyagi', e: 'F-210' }],
+            FRI: [{ s: 'CYS / PYP', t: 'Ms. Rishu Jain', e: 'F-210' }, { s: 'UHVPE', t: 'Ms. Lekhika Prakash', e: 'F-210' }, { s: 'DSJ', t: 'Mr. Amol Sharma', e: 'F-204' }, { s: 'DSJ', t: 'Mr. Amol Sharma', e: 'F-204' }, { s: 'LUNCH', t: '', e: '' }, { s: 'OS', t: 'Dr. Suneet Shukla', e: '' }, { s: 'ESE / MATHS', t: 'Ms. Rishu Jain', e: 'F-210' }, { s: 'CSW-G2', t: 'Mr. Mayank Parashar', e: 'F-406A' }, { s: '', t: '', e: '' }]
+        };
+
+        // ============================================================
+        // UTILITY FUNCTIONS
+        // ============================================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showAlert(msg, type) {
+            const el = document.getElementById('loginAlert');
+            el.className = `login-alert login-alert-${type} show`;
+            el.innerHTML = msg;
+            setTimeout(() => el.classList.remove('show'), 3000);
+        }
+
+        function getColorClass(subject) {
+            if (!subject) return '';
+            const s = subject.toUpperCase();
+            if (s.includes('LUNCH')) return 'bg-lunch';
+            if (s.includes('OOPJ')) return 'bg-oopj';
+            if (s.includes('TAFL')) return 'bg-tafl';
+            if (s.includes('OS')) return 'bg-os';
+            if (s.includes('SAY')) return 'bg-say';
+            if (s.includes('UHVPE')) return 'bg-uhvp';
+            if (s.includes('CYS')) return 'bg-cys';
+            if (s.includes('DSJ')) return 'bg-dsj';
+            if (s.includes('ESE') || s.includes('MATHS')) return 'bg-maths';
+            return '';
+        }
+
+        function getDayName() {
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            return days[new Date().getDay()];
+        }
+
+        // ============================================================
+        // VIEW SWITCHING
+        // ============================================================
+        function showView(view) {
+            document.getElementById('homeContent').style.display = 'none';
+            document.getElementById('studentDashboard').classList.remove('active');
+            document.getElementById('coordinatorDashboard').classList.remove('active');
+
+            if (view === 'home') {
+                document.getElementById('homeContent').style.display = 'block';
+                document.getElementById('mainNavbar').style.display = 'flex';
+                document.querySelector('.footer').style.display = 'block';
+            } else if (view === 'student') {
+                document.getElementById('studentDashboard').classList.add('active');
+                document.getElementById('mainNavbar').style.display = 'none';
+                document.querySelector('.footer').style.display = 'none';
+                renderStudentDashboard();
+            } else if (view === 'coordinator') {
+                document.getElementById('coordinatorDashboard').classList.add('active');
+                document.getElementById('mainNavbar').style.display = 'none';
+                document.querySelector('.footer').style.display = 'none';
+                renderCoordinatorDashboard();
+            }
+        }
+
+        function showHome() {
+            closeLoginModal();
+            showView('home');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('homeNavLink').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // LOGIN HANDLER
+        // ============================================================
+// ================= LOGIN FUNCTION =================
+    async function handleLogin(e) {
+        e.preventDefault();
+
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+
+        if (!email || !password) {
+            showAlert('Please enter both email and password.', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, password: password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showAlert(data.message || 'Invalid email or password.', 'error');
+                return;
+            }
+
+            showAlert('Login successful!', 'success');
+
+            // Role ko lowercase me convert karo (DR, Dr, dr sab handle hoga)
+            const role = (data.role || '').trim().toLowerCase();
+            
+            setTimeout(() => {
+                if (role === 'student') {
+                    window.location.href = '/student-dashboard';
+                } else if (role === 'cc' || role === 'coordinator') {
+                    window.location.href = '/coordinator-dashboard';
+                } else if (role === 'timetable' || role === 'timetable committee') {
+                    window.location.href = '/timetablecommittee';
+                } else if (role === 'hr') {
+                    window.location.href = '/hr';
+                } else if (role === 'dr' || role === 'director') {
+                    window.location.href = '/director';
+                } else if (role === 'hod') {
+                    window.location.href = '/hod';
+                } else if (role === 'faculty') {
+                    window.location.href = '/faculty-interface';
+                } else {
+                    alert('Dashboard not found for role: ' + role);
+                }
+            }, 800);
+
+        } catch (error) {
+            showAlert('Unable to connect to server.', 'error');
+        }
+    }
+
+        // ============================================================
+        // STUDENT DASHBOARD
+        // ============================================================
+        function renderStudentDashboard() {
+            const studentData = JSON.parse(localStorage.getItem('currentStudent') || '{}');
+            const name = studentData.name || 'Aarav Sharma';
+            const initials = name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'AS';
+
+            document.getElementById('dashName').textContent = name;
+            document.getElementById('dashDropdownName').textContent = name;
+            document.getElementById('dashAvatar').textContent = initials;
+            document.getElementById('dashDropdownAvatar').textContent = initials;
+            document.getElementById('welcomeMsg').textContent = `Welcome, ${name.split(' ')[0]}!`;
+            document.getElementById('dashRoll').textContent = studentData.roll || 'N/A';
+            document.getElementById('emailValue').textContent = studentData.email || 'N/A';
+            document.getElementById('semesterValue').textContent = studentData.semester || 'N/A';
+            document.getElementById('sectionValue').textContent = studentData.section || 'N/A';
+            document.getElementById('batchValue').textContent = studentData.batch || 'N/A';
+
+            renderTimetable();
+        }
+
+        function renderTimetable() {
+            const tbody = document.getElementById('timetableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            for (const day of days) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td class="day-col">${day}</td>`;
+                const dayData = defaultTimetable[day];
+                for (let i = 0; i < dayData.length; i++) {
+                    const slot = dayData[i];
+                    const isLunch = slot.s === 'LUNCH';
+                    const colorClass = getColorClass(slot.s);
+                    if (isLunch) {
+                        row.innerHTML += `<td class="${colorClass}" style="font-size:11px;">LUNCH</td>`;
+                    } else {
+                        row.innerHTML += `<td class="${colorClass}" style="font-size:11px;">
+                            <div><strong>${escapeHtml(slot.s)}</strong><br>
+                            <small>${escapeHtml(slot.t)}</small><br>
+                            <span class="room">${escapeHtml(slot.e)}</span></div>
+                        </td>`;
+                    }
+                }
+                tbody.appendChild(row);
+            }
+
+            document.getElementById('todayBadge').textContent = 'Today: ' + getDayName();
+            document.getElementById('todayCount').textContent = getDayName() === 'saturday' || getDayName() === 'sunday' ? '0' : '8';
+        }
+
+        // ============================================================
+        // COORDINATOR DASHBOARD
+        // ============================================================
+        function renderCoordinatorDashboard() {
+            renderExistingStudents();
+            renderApprovedList();
+            renderPendingApprovals();
+            initCoordinatorTabs();
+        }
+
+        function renderExistingStudents() {
+            const approved = STUDENT_ROSTER;
+            const container = document.getElementById('existingTableWrapper');
+            if (!container) return;
+            if (!approved.length) {
+                container.innerHTML = '<div class="empty-row">No existing students found.</div>';
+                return;
+            }
+            container.innerHTML = `
+                <table>
+                    <thead><tr><th>Roll No</th><th>Full Name</th><th>Email</th><th>Section</th><th>Semester</th><th>Batch</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        ${approved.map(s => `
+                            <tr>
+                                <td>${escapeHtml(s.roll)}</td>
+                                <td>${escapeHtml(s.name)}</td>
+                                <td>${escapeHtml(s.email)}</td>
+                                <td>${escapeHtml(s.section)}</td>
+                                <td>${escapeHtml(s.semester)}</td>
+                                <td>${escapeHtml(s.batch)}</td>
+                                <td><span class="status-badge status-approved">APPROVED</span></td>
+                                <td><button class="btn-icon btn-view" data-id="${s.id}">👁️ View</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            attachViewEvents();
+        }
+
+        function renderApprovedList() {
+            const approved = STUDENT_ROSTER;
+            const container = document.getElementById('approvedTableWrapper');
+            if (!container) return;
+            if (!approved.length) {
+                container.innerHTML = '<div class="empty-row">No approved students.</div>';
+                return;
+            }
+            container.innerHTML = `
+                <table>
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Email</th><th>Section</th><th>Semester</th><th>Batch</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        ${approved.map(s => `
+                            <tr>
+                                <td>${escapeHtml(s.roll)}</td>
+                                <td>${escapeHtml(s.name)}</td>
+                                <td>${escapeHtml(s.email)}</td>
+                                <td>${escapeHtml(s.section)}</td>
+                                <td>${escapeHtml(s.semester)}</td>
+                                <td>${escapeHtml(s.batch)}</td>
+                                <td><button class="btn-icon btn-view" data-id="${s.id}">👁️ View</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            attachViewEvents();
+        }
+
+        function renderPendingApprovals() {
+            const pending = PENDING_STUDENTS;
+            const container = document.getElementById('pendingTableWrapper');
+            if (!container) return;
+            if (!pending.length) {
+                container.innerHTML = '<div class="empty-row">🎉 No pending approvals!</div>';
+                return;
+            }
+            container.innerHTML = `
+                <table>
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Email</th><th>Section</th><th>Semester</th><th>Batch</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        ${pending.map(s => `
+                            <tr>
+                                <td>${escapeHtml(s.roll)}</td>
+                                <td>${escapeHtml(s.name)}</td>
+                                <td>${escapeHtml(s.email)}</td>
+                                <td>${escapeHtml(s.section)}</td>
+                                <td>${escapeHtml(s.semester)}</td>
+                                <td>${escapeHtml(s.batch)}</td>
+                                <td class="action-group">
+                                    <button class="btn-icon btn-view" data-id="${s.id}">👁️ View</button>
+                                    <button class="btn-icon btn-approve" data-id="${s.id}">✅ Approve</button>
+                                    <button class="btn-icon btn-reject" data-id="${s.id}">❌ Reject</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            attachViewEvents();
+            attachApproveRejectEvents();
+        }
+
+        function attachViewEvents() {
+            document.querySelectorAll('.btn-view').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const student = allStudents.find(s => s.id === id);
+                    if (!student) return;
+                    const modal = document.getElementById('detailModal');
+                    const content = document.getElementById('modalStudentContent');
+                    content.innerHTML = `
+                        <div class="details-grid">
+                            <div class="detail-item"><span class="detail-label-ver">Full Name</span><span class="detail-value-ver">${escapeHtml(student.name)}</span></div>
+                            <div class="detail-item"><span class="detail-label-ver">Roll Number</span><span class="detail-value-ver">${escapeHtml(student.roll)}</span></div>
+                            <div class="detail-item"><span class="detail-label-ver">Email</span><span class="detail-value-ver">${escapeHtml(student.email)}</span></div>
+                            <div class="detail-item"><span class="detail-label-ver">Section</span><span class="detail-value-ver">${escapeHtml(student.section)}</span></div>
+                            <div class="detail-item"><span class="detail-label-ver">Semester</span><span class="detail-value-ver">${escapeHtml(student.semester)}</span></div>
+                            <div class="detail-item"><span class="detail-label-ver">Batch</span><span class="detail-value-ver">${escapeHtml(student.batch)}</span></div>
+                            <div class="detail-item"><span class="detail-label-ver">Status</span><span class="detail-value-ver"><span class="status-badge status-${student.status.toLowerCase()}">${student.status}</span></span></div>
+                        </div>
+                    `;
+                    modal.classList.add('active-modal');
+                });
+            });
+        }
+
+        function attachApproveRejectEvents() {
+            document.querySelectorAll('.btn-approve').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const student = PENDING_STUDENTS.find(s => s.id === id);
+                    if (student) {
+                        student.status = 'APPROVED';
+                        STUDENT_ROSTER.push({ ...student });
+                        const idx = PENDING_STUDENTS.indexOf(student);
+                        if (idx > -1) PENDING_STUDENTS.splice(idx, 1);
+                        renderCoordinatorDashboard();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.btn-reject').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const idx = PENDING_STUDENTS.findIndex(s => s.id === id);
+                    if (idx > -1) {
+                        PENDING_STUDENTS.splice(idx, 1);
+                        renderCoordinatorDashboard();
+                    }
+                });
+            });
+        }
+
+        function initCoordinatorTabs() {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const panes = document.querySelectorAll('.tab-pane');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-tab');
+                    tabs.forEach(t => t.classList.remove('active'));
+                    panes.forEach(p => p.classList.remove('active-pane'));
+                    this.classList.add('active');
+                    document.getElementById(targetId).classList.add('active-pane');
+                });
+            });
+
+            document.getElementById('closeModalBtn')?.addEventListener('click', () => {
+                document.getElementById('detailModal').classList.remove('active-modal');
+            });
+            document.getElementById('detailModal')?.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active-modal');
+            });
+        }
+
+        // ============================================================
+        // MODAL FUNCTIONS
+        // ============================================================
+        function openLogin() {
+            document.getElementById('loginPage').classList.add('show');
+            document.body.style.overflow = 'hidden';
+            showLogin(null);
+            const alertEl = document.getElementById('loginAlert');
+            alertEl.className = 'login-alert';
+            alertEl.innerHTML = '';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginPage').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('loginPage').addEventListener('click', function(e) {
+            if (e.target === this) closeLoginModal();
+        });
+
+        // ============================================================
+        // FORM HANDLERS
+        // ============================================================
+        function showLogin(e) {
+            if (e) e.preventDefault();
+            document.getElementById('loginForm').classList.remove('login-hidden');
+            document.getElementById('signupForm').classList.add('login-hidden');
+            document.getElementById('forgotForm').classList.add('login-hidden');
+        }
+
+        function showSignup(e) {
+            if (e) e.preventDefault();
+            document.getElementById('loginForm').classList.add('login-hidden');
+            document.getElementById('signupForm').classList.remove('login-hidden');
+            document.getElementById('forgotForm').classList.add('login-hidden');
+        }
+
+        function showForgotPassword(e) {
+            if (e) e.preventDefault();
+            document.getElementById('loginForm').classList.add('login-hidden');
+            document.getElementById('signupForm').classList.add('login-hidden');
+            document.getElementById('forgotForm').classList.remove('login-hidden');
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+
+            const role = document.getElementById('signupRole')?.value;
+            const name = document.getElementById('signupName')?.value.trim();
+            const email = document.getElementById('signupEmail')?.value.trim();
+            const password = document.getElementById('signupPassword')?.value;
+            const confirmPassword = document.getElementById('signupConfirmPassword')?.value;
+
+            // Check role
+            if (!role) {
+                showAlert('Please select a role before creating an account.', 'error');
+                return;
+            }
+
+            // Check password match
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match.', 'error');
+                return;
+            }
+
+            // Check minimum password length
+            if (password.length < 4) {
+                showAlert('Password must be at least 4 characters.', 'error');
+                return;
+            }
+
+            try {
+
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password,
+                        role: role
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showAlert(
+                        data.message || 'Signup failed. Please try again.',
+                        'error'
+                    );
+                    return;
+                }
+
+                // Signup successful
+                showAlert('Account created successfully!', 'success');
+
+                console.log('User created:', data);
+
+                // Clear form
+                document.getElementById('signupForm').querySelector('form').reset();
+
+                // Redirect based on role after success
+                setTimeout(() => {
+                    closeLoginModal();
+
+                    if (role === 'student') {
+                        window.location.href = '/student-dashboard';
+                        return;
+                    }
+
+                    if (role === 'cc' || role === 'coordinator') {
+                        window.location.href = '/coordinator-dashboard';
+                        return;
+                    }
+
+                    if (role === 'timetable' || role === 'timetable committee') {
+                        window.location.href = '/timetablecommittee';
+                        return;
+                    }
+
+                    const fileMap = {
+                        'hr': '/hr',                   // <--- Yahan se .html hataya hai
+                        'dr': '/director',             // <--- Yahan se .html hataya hai
+                        'hod': '/hod',                 // <--- Yahan se .html hataya hai
+                        'faculty': '/faculty-interface' // <--- Yahan se .html hataya hai
+                    };
+
+                    const targetFile = fileMap[role];
+
+                    if (targetFile) {
+                        window.location.href = targetFile;
+                    } else {
+                        alert('Dashboard not mapped for role: ' + role);
+                        closeLoginModal();
+                    }
+
+                }, 900);
+
+            } catch (error) {
+
+                console.error('Signup error:', error);
+
+                showAlert(
+                    'Unable to connect to server. Please make sure Spring Boot is running.',
+                    'error'
+                );
+            }
+        }    // Store reset token after OTP verification
+    let passwordResetToken = '';
+
+
+    // STEP 1: Send OTP to registered email
+    async function handleForgotPassword(e) {
+        e.preventDefault();
+
+        const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+
+        if (!email) {
+            showAlert('Please enter your registered email.', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/auth/forgot-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showAlert(data.message || 'Unable to send OTP.', 'error');
+                return;
+            }
+
+            document.getElementById('forgotEmailStep').classList.add('login-hidden');
+            document.getElementById('verifyOtpStep').classList.remove('login-hidden');
+
+            showAlert(data.message || 'OTP sent to your email.', 'success');
+
+        } catch (error) {
+            console.error('Send OTP error:', error);
+            showAlert('Unable to connect to server.', 'error');
+        }
+    }
+
+
+    // STEP 2: Verify OTP
+    async function handleVerifyOtp(e) {
+        e.preventDefault();
+
+        const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+        const otp = document.getElementById('resetOtp').value.trim();
+
+        if (!/^\d{6}$/.test(otp)) {
+            showAlert('Please enter a valid 6-digit OTP.', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://localhost:8084/api/auth/verify-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    otp: otp
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showAlert(data.message || 'Invalid OTP.', 'error');
+                return;
+            }
+
+            passwordResetToken = data.resetToken;
+
+            document.getElementById('verifyOtpStep').classList.add('login-hidden');
+            document.getElementById('resetPasswordStep').classList.remove('login-hidden');
+
+            showAlert('OTP verified successfully!', 'success');
+
+        } catch (error) {
+            console.error('OTP verification error:', error);
+            showAlert('Unable to connect to server.', 'error');
+        }
+    }
+
+
+    // STEP 3: Reset Password
+    async function handleResetPassword(e) {
+        e.preventDefault();
+
+        const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (newPassword !== confirmPassword) {
+            showAlert('Passwords do not match.', 'error');
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            showAlert('Password must contain at least 8 characters.', 'error');
+            return;
+        }
+
+        if (!passwordResetToken) {
+            showAlert('Please verify OTP first.', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://localhost:8084/api/auth/reset-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    resetToken: passwordResetToken,
+                    newPassword: newPassword
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showAlert(data.message || 'Password reset failed.', 'error');
+                return;
+            }
+
+            passwordResetToken = '';
+
+            document.getElementById('forgotEmail').value = '';
+            document.getElementById('resetOtp').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+
+            document.getElementById('resetPasswordStep').classList.add('login-hidden');
+            document.getElementById('forgotEmailStep').classList.remove('login-hidden');
+
+            showAlert('Password reset successfully! Please login.', 'success');
+
+            setTimeout(() => {
+                showLogin(null);
+            }, 1500);
+
+        } catch (error) {
+            console.error('Password reset error:', error);
+            showAlert('Unable to connect to server.', 'error');
+        }
+    }
+
+        // ============================================================
+        // EVENT LISTENERS
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            showView('home');
+
+            const firstFaq = document.querySelector('.faq-item');
+            if (firstFaq) {
+                firstFaq.classList.add('active');
+            }
+
+            // Unified logout behavior: redirect to homepage from any dashboard
+            function logoutToHome() {
+                // If the single-page app view helper exists, use it first
+                if (typeof showView === 'function') {
+                    try { showView('home'); } catch (e) { /* ignore */ }
+                }
+
+                // Clear nav active states and activate Home link when present
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                const homeNav = document.getElementById('homeNavLink');
+                if (homeNav) homeNav.classList.add('active');
+
+                // Smooth scroll to top
+                try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0,0); }
+
+                // If the user is on a separate dashboard HTML file, navigate back to /login
+                const pathname = window.location.pathname || '';
+                const currentFile = pathname.split('/').pop() || '';
+                if (currentFile && !currentFile.toLowerCase().includes('/login')) {
+                    // Use replace so back doesn't keep user on the dashboard
+                    window.location.replace('/login');
+                }
+            }
+
+            // Attach unified logout handler to known dashboard logout buttons (if they exist)
+            const studentLogoutBtn = document.getElementById('studentLogoutBtn');
+            if (studentLogoutBtn) studentLogoutBtn.addEventListener('click', logoutToHome);
+
+            const coordinatorLogoutBtn = document.getElementById('coordinatorLogoutBtn');
+            if (coordinatorLogoutBtn) coordinatorLogoutBtn.addEventListener('click', logoutToHome);
+
+            // Also support future buttons by delegating on clicks for elements with class 'logout-to-home'
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest && e.target.closest('.logout-to-home');
+                if (btn) logoutToHome();
+            });
+
+            // Profile dropdown toggle
+            document.getElementById('profileDropdown').addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown-menu')) {
+                    this.classList.toggle('open');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                const drop = document.getElementById('profileDropdown');
+                if (!drop.contains(e.target)) drop.classList.remove('open');
+            });
+
+            // Nav link click handlers
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') !== '#') {
+                        e.preventDefault();
+                        const target = document.querySelector(this.getAttribute('href'));
+                        if (target) {
+                            target.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

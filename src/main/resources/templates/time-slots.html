@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Time Slots</title>
+</head>
+
+<body>
+
+    <h1>Time Slots</h1>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Display Time</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="timeSlot : ${timeSlots}">
+
+                <td th:text="${timeSlot.id}"></td>
+
+                <td th:text="${timeSlot.startTime}"></td>
+
+                <td th:text="${timeSlot.endTime}"></td>
+
+                <td th:text="${timeSlot.displayTime}"></td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</body>
+
+</html>

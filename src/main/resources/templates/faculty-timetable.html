@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Faculty Timetable</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f5f6fa;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        .selection-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        select {
+            padding: 8px;
+            margin-right: 20px;
+            min-width: 180px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 9px 18px;
+            cursor: pointer;
+        }
+
+        .timetable-grid {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 15px;
+        }
+
+        .timetable-grid th,
+        .timetable-grid td {
+            border: 1px solid #aaa;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .timetable-grid th {
+            background: #1f4e78;
+            color: white;
+            font-weight: bold;
+        }
+
+        .day-column {
+            font-weight: bold;
+            background: #eef3f8;
+        }
+
+        .subject-cell {
+            min-width: 100px;
+            height: 65px;
+            font-weight: bold;
+        }
+
+        .subject-code {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .faculty-code {
+            font-size: 12px;
+            margin-top: 3px;
+            color: #555;
+        }
+
+        .empty-cell {
+            color: #999;
+        }
+
+        .message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .counsellor-title {
+            margin-top: 40px;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 30px;
+            font-size: 16px;
+            color: #1f4e78;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1f4e78;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<h1>Faculty Timetable</h1>
+
+
+<!-- ================================================= -->
+<!-- SELECTION -->
+<!-- ================================================= -->
+
+<div class="selection-box">
+
+    <label for="department">
+        Department:
+    </label>
+
+    <select id="department">
+
+        <option value="">
+            Select Department
+        </option>
+
+        <option
+                th:each="department : ${departments}"
+                th:value="${department.id}"
+                th:text="${department.name}">
+        </option>
+
+    </select>
+
+
+    <label for="course">
+        Course:
+    </label>
+
+    <select id="course">
+
+        <option value="">
+            Select Course
+        </option>
+
+    </select>
+
+
+    <label for="branch">
+        Branch:
+    </label>
+
+    <select id="branch">
+
+        <option value="">
+            Select Branch
+        </option>
+
+    </select>
+
+
+    <label for="semester">
+        Semester:
+    </label>
+
+    <select id="semester">
+
+        <option value="">
+            Select Semester
+        </option>
+
+    </select>
+
+
+    <label for="section">
+        Section:
+    </label>
+
+    <select id="section">
+
+        <option value="">
+            Select Section
+        </option>
+
+    </select>
+
+
+    <button type="button"
+            id="showTimetable">
+
+        Show Timetable
+
+    </button>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- TIMETABLE - GRID FORMAT (SCREENSHOT STYLE) -->
+<!-- ================================================= -->
+
+<h2>Timetable</h2>
+
+<table class="timetable-grid">
+
+    <thead>
+
+        <tr>
+
+            <th>Day</th>
+
+            <th>09:30-10:20</th>
+
+            <th>10:20-11:10</th>
+
+            <th>11:10-12:00</th>
+
+            <th>12:00-12:50</th>
+
+            <th>01:30-02:20</th>
+
+            <th>02:20-03:10</th>
+
+            <th>03:10-04:00</th>
+
+            <th>04:00-04:50</th>
+
+        </tr>
+
+    </thead>
+
+
+    <tbody id="timetableBody">
+
+        <tr>
+
+            <td colspan="9"
+                class="message">
+
+                Select Department, Course, Branch, Semester and Section
+
+            </td>
+
+        </tr>
+
+    </tbody>
+
+</table>
+
+
+<!-- ================================================= -->
+<!-- CLASS COUNSELLOR -->
+<!-- ================================================= -->
+
+<h2 class="counsellor-title">Class Counsellor</h2>
+
+<table id="counsellorTable" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+
+    <thead>
+        <tr style="background: #1f4e78; color: white;">
+            <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">S.No.</th>
+            <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Sub Code</th>
+            <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Subject Name</th>
+            <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Lectures/Labs</th>
+            <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Faculty Name</th>
+        </tr>
+    </thead>
+
+    <tbody id="counsellorBody">
+
+        <tr>
+            <td colspan="5" style="border: 1px solid #aaa; padding: 15px; text-align: center;">
+                Select Branch, Semester and Section
+            </td>
+        </tr>
+
+    </tbody>
+
+</table>
+
+
+<script>
+// =====================================================
+// DOM ELEMENTS
+// =====================================================
+
+const departmentSelect =
+    document.getElementById("department");
+
+const courseSelect =
+    document.getElementById("course");
+
+const branchSelect =
+    document.getElementById("branch");
+
+const semesterSelect =
+    document.getElementById("semester");
+
+const sectionSelect =
+    document.getElementById("section");
+
+const showTimetableButton =
+    document.getElementById("showTimetable");
+
+const timetableBody =
+    document.getElementById("timetableBody");
+
+
+// =====================================================
+// HELPER: Reset dropdowns
+// =====================================================
+
+function resetDropdowns() {
+    courseSelect.innerHTML =
+        '<option value="">Select Course</option>';
+
+    branchSelect.innerHTML =
+        '<option value="">Select Branch</option>';
+
+    semesterSelect.innerHTML =
+        '<option value="">Select Semester</option>';
+
+    sectionSelect.innerHTML =
+        '<option value="">Select Section</option>';
+
+    window.academicClasses = [];
+}
+
+
+// =====================================================
+// DEPARTMENT → COURSE
+// =====================================================
+
+departmentSelect.addEventListener("change", function () {
+
+    const departmentId = this.value;
+
+    resetDropdowns();
+
+    if (departmentId === "") {
+        return;
+    }
+
+    console.log("Loading courses for department:", departmentId);
+
+    fetch("/api/courses/department/" + departmentId)
+
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error("Course API error");
+            }
+
+            return response.json();
+        })
+
+        .then(courses => {
+
+            console.log("Courses loaded:", courses);
+
+            courses.forEach(course => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = course.id;
+                option.textContent = course.name;
+
+                courseSelect.appendChild(option);
+            });
+
+        })
+
+        .catch(error => {
+
+            console.error(
+                "Error loading courses:",
+                error
+            );
+
+            courseSelect.innerHTML =
+                '<option value="">Error loading courses</option>';
+
+        });
+
+});
+
+
+// =====================================================
+// COURSE → BRANCH
+// =====================================================
+
+courseSelect.addEventListener("change", function () {
+
+    const courseId = this.value;
+
+    branchSelect.innerHTML =
+        '<option value="">Select Branch</option>';
+
+    semesterSelect.innerHTML =
+        '<option value="">Select Semester</option>';
+
+    sectionSelect.innerHTML =
+        '<option value="">Select Section</option>';
+
+    window.academicClasses = [];
+
+    if (courseId === "") {
+        return;
+    }
+
+    console.log("Loading branches for course:", courseId);
+
+    fetch("/api/branches/course/" + courseId)
+
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error("Branch API error");
+            }
+
+            return response.json();
+        })
+
+        .then(branches => {
+
+            console.log("Branches loaded:", branches);
+
+            branches.forEach(branch => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = branch.id;
+                option.textContent = branch.name;
+
+                branchSelect.appendChild(option);
+            });
+
+        })
+
+        .catch(error => {
+
+            console.error(
+                "Error loading branches:",
+                error
+            );
+
+            branchSelect.innerHTML =
+                '<option value="">Error loading branches</option>';
+
+        });
+
+});
+
+
+// =====================================================
+// BRANCH → SEMESTER + SECTION
+// =====================================================
+
+branchSelect.addEventListener("change", function () {
+
+    const branchId = this.value;
+
+    semesterSelect.innerHTML =
+        '<option value="">Select Semester</option>';
+
+    sectionSelect.innerHTML =
+        '<option value="">Select Section</option>';
+
+    window.academicClasses = [];
+
+    if (branchId === "") {
+        return;
+    }
+
+    console.log("Loading academic classes for branch:", branchId);
+
+    fetch(
+        "/api/academic-classes/branch/" +
+        branchId
+    )
+
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error(
+                    "Academic Class API error"
+                );
+            }
+
+            return response.json();
+        })
+
+        .then(classes => {
+
+            console.log("Academic classes loaded:", classes);
+
+            window.academicClasses = classes;
+
+            const semesters = [];
+
+            classes.forEach(academicClass => {
+
+                if (
+                    !semesters.includes(
+                        academicClass.semester
+                    )
+                ) {
+
+                    semesters.push(
+                        academicClass.semester
+                    );
+
+                }
+
+            });
+
+            semesters.sort(
+                (a, b) => a - b
+            );
+
+            semesters.forEach(semester => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = semester;
+                option.textContent = semester;
+
+                semesterSelect.appendChild(option);
+
+            });
+
+        })
+
+        .catch(error => {
+
+            console.error(
+                "Error loading academic classes:",
+                error
+            );
+
+            semesterSelect.innerHTML =
+                '<option value="">Error loading data</option>';
+
+        });
+
+});
+
+
+// =====================================================
+// SEMESTER → SECTION
+// =====================================================
+
+semesterSelect.addEventListener("change", function () {
+
+    const selectedSemester = this.value;
+
+    sectionSelect.innerHTML =
+        '<option value="">Select Section</option>';
+
+    if (selectedSemester === "") {
+        return;
+    }
+
+    const classes =
+        window.academicClasses || [];
+
+    console.log("Filtering sections for semester:", selectedSemester, "classes:", classes);
+
+    const sections = [];
+
+    classes.forEach(academicClass => {
+
+        if (
+            String(academicClass.semester) ===
+            String(selectedSemester)
+        ) {
+
+            if (
+                !sections.includes(
+                    academicClass.section
+                )
+            ) {
+
+                sections.push(
+                    academicClass.section
+                );
+
+            }
+
+        }
+
+    });
+
+    sections.sort();
+
+    console.log("Sections found:", sections);
+
+    sections.forEach(section => {
+
+        const option =
+            document.createElement("option");
+
+        option.value = section;
+        option.textContent = section;
+
+        sectionSelect.appendChild(option);
+
+    });
+
+});
+
+
+// =====================================================
+// SHOW TIMETABLE - GRID FORMAT (SCREENSHOT STYLE)
+// =====================================================
+
+showTimetableButton.addEventListener(
+    "click",
+    function () {
+
+        const branchId =
+            branchSelect.value;
+
+        const semester =
+            semesterSelect.value;
+
+        const section =
+            sectionSelect.value;
+
+        timetableBody.innerHTML = "";
+
+        if (
+            branchId === "" ||
+            semester === "" ||
+            section === ""
+        ) {
+
+            timetableBody.innerHTML =
+                '<tr>' +
+                '<td colspan="9" class="message">' +
+                'Please select Branch, Semester and Section.' +
+                '</td>' +
+                '</tr>';
+
+            loadClassCounsellor();
+            return;
+        }
+
+        timetableBody.innerHTML =
+            '<tr>' +
+            '<td colspan="9" class="loading-message">' +
+            '<div class="loading-spinner"></div>' +
+            'Loading timetable...' +
+            '</td>' +
+            '</tr>';
+
+        console.log("Fetching timetable for:", branchId, semester, section);
+
+        fetch(
+            "/api/faculty/timetable" +
+            "?branchId=" +
+            encodeURIComponent(branchId) +
+            "&semester=" +
+            encodeURIComponent(semester) +
+            "&section=" +
+            encodeURIComponent(section)
+        )
+
+            .then(response => {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Timetable API error"
+                    );
+
+                }
+
+                return response.json();
+            })
+
+            .then(entries => {
+
+                console.log("Timetable entries:", entries);
+
+                if (
+                    entries.length === 0
+                ) {
+
+                    timetableBody.innerHTML =
+                        '<tr>' +
+                        '<td colspan="9" class="message">' +
+                        'No published timetable found. Please apply from Management Interface.' +
+                        '</td>' +
+                        '</tr>';
+
+                    loadClassCounsellor();
+                    return;
+                }
+
+                createGridTimetable(entries);
+                loadClassCounsellor();
+
+            })
+
+            .catch(error => {
+
+                console.error(
+                    "Error loading timetable:",
+                    error
+                );
+
+                timetableBody.innerHTML =
+                    '<tr>' +
+                    '<td colspan="9" class="message">' +
+                    'Error loading timetable. Please try again.' +
+                    '</td>' +
+                    '</tr>';
+
+                loadClassCounsellor();
+
+            });
+
+    }
+);
+
+
+// =====================================================
+// CREATE GRID TIMETABLE (SCREENSHOT STYLE)
+// =====================================================
+
+function createGridTimetable(entries) {
+
+    timetableBody.innerHTML = "";
+
+    const days = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+    ];
+
+    const timeSlots = [
+        { id: 1, time: "09:30-10:20" },
+        { id: 3, time: "10:20-11:10" },
+        { id: 4, time: "11:10-12:00" },
+        { id: 2, time: "12:00-12:50" },
+        { id: 5, time: "01:30-02:20" },
+        { id: 6, time: "02:20-03:10" },
+        { id: 7, time: "03:10-04:00" },
+        { id: 8, time: "04:00-04:50" }
+    ];
+
+    const timetableMap = new Map();
+
+    entries.forEach(entry => {
+        if (!entry.day || !entry.timeSlot) return;
+        const key = entry.day + "_" + entry.timeSlot.id;
+        timetableMap.set(key, entry);
+    });
+
+    days.forEach(day => {
+
+        const row = document.createElement("tr");
+
+        const dayCell = document.createElement("td");
+        dayCell.className = "day-column";
+        dayCell.textContent = day;
+        row.appendChild(dayCell);
+
+        timeSlots.forEach(slot => {
+
+            const cell = document.createElement("td");
+            cell.className = "subject-cell";
+
+            const key = day + "_" + slot.id;
+            const entry = timetableMap.get(key);
+
+            if (entry) {
+
+                const subject = document.createElement("div");
+                subject.className = "subject-code";
+                subject.textContent = entry.subject ? entry.subject.code : "";
+
+                const faculty = document.createElement("div");
+                faculty.className = "faculty-code";
+                faculty.textContent = entry.faculty ? entry.faculty.code : "";
+
+                cell.appendChild(subject);
+                cell.appendChild(faculty);
+
+            } else {
+
+                cell.classList.add("empty-cell");
+                cell.textContent = "-";
+
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        timetableBody.appendChild(row);
+
+    });
+
+}
+
+
+// =====================================================
+// CLASS COUNSELLOR - DATABASE SE DATA LOAD
+// =====================================================
+
+function loadClassCounsellor() {
+    const branchId = document.getElementById("branch").value;
+    const semester = document.getElementById("semester").value;
+    const section = document.getElementById("section").value;
+    const counsellorBody = document.getElementById("counsellorBody");
+
+    counsellorBody.innerHTML = "";
+
+    if (branchId === "" || semester === "" || section === "") {
+        counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">Select Branch, Semester and Section</td></tr>';
+        return;
+    }
+
+    fetch("/api/academic-classes/branch/" + branchId)
+        .then(response => response.json())
+        .then(classes => {
+            const selectedClass = classes.find(
+                c => String(c.semester) === String(semester) &&
+                     String(c.section) === String(section)
+            );
+
+            if (!selectedClass) {
+                counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">Class not found</td></tr>';
+                return;
+            }
+
+            window.selectedClassId = selectedClass.id;
+            return fetch("/api/class-counsellor/class/" + selectedClass.id);
+        })
+        .then(response => {
+            if (!response) return;
+            if (!response.ok) {
+                throw new Error("Class Counsellor API error");
+            }
+            return response.json();
+        })
+        .then(counsellor => {
+            if (!counsellor || !counsellor.faculty) {
+                counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">No Class Counsellor Assigned</td></tr>';
+                return;
+            }
+
+            return fetch("/api/subject-class-mappings/class/" + window.selectedClassId);
+        })
+        .then(response => {
+            if (!response) return;
+            if (!response.ok) {
+                throw new Error("Subject-Class Mapping API error");
+            }
+            return response.json();
+        })
+        .then(mappings => {
+            if (!mappings || mappings.length === 0) {
+                counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">No subjects found for this class</td></tr>';
+                return;
+            }
+
+            mappings.forEach((mapping, index) => {
+                const subject = mapping.subject;
+                const faculty = mapping.faculty;
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td style="border:1px solid #aaa;padding:10px;text-align:center;">${index + 1}</td>
+                    <td style="border:1px solid #aaa;padding:10px;text-align:center;">${subject ? subject.code : ''}</td>
+                    <td style="border:1px solid #aaa;padding:10px;">${subject ? subject.name : ''}</td>
+                    <td style="border:1px solid #aaa;padding:10px;text-align:center;">${mapping.lectures || 0}</td>
+                    <td style="border:1px solid #aaa;padding:10px;">${faculty ? faculty.name + ' (' + faculty.code + ')' : ''}</td>
+                `;
+                counsellorBody.appendChild(row);
+            });
+
+            const totalRow = document.createElement("tr");
+            totalRow.style.fontWeight = "bold";
+            let totalLectures = 0;
+            mappings.forEach(mapping => {
+                totalLectures += mapping.lectures || 0;
+            });
+            totalRow.innerHTML = `
+                <td colspan="4" style="border:1px solid #aaa;padding:10px;text-align:right;">Total:</td>
+                <td style="border:1px solid #aaa;padding:10px;">${totalLectures}</td>
+            `;
+            counsellorBody.appendChild(totalRow);
+        })
+        .catch(error => {
+            console.error("Error loading class counsellor:", error);
+            counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;color:red;">Error loading Class Counsellor</td></tr>';
+        });
+}
+</script>
+
+</body>
+
+</html>

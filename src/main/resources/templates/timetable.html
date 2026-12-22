@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable Management</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { margin: 0; background: #f4f6f9; color: #222; }
+        .header { background: #1f4e78; color: white; padding: 20px 30px; font-size: 28px; font-weight: bold; }
+        .container { padding: 25px; }
+        .filter-box { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); margin-bottom: 25px; }
+        .filter-title { font-size: 22px; font-weight: bold; margin-bottom: 20px; }
+        .filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
+        .field label { display: block; font-weight: bold; margin-bottom: 7px; }
+        .field select { width: 100%; padding: 11px; border: 1px solid #bbb; border-radius: 6px; font-size: 15px; background: white; }
+        .button-box { margin-top: 20px; display: flex; gap: 15px; align-items: center; }
+        #showTimetable { background: #1f4e78; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        #showTimetable:hover { background: #163a5c; }
+        #applyAllButton { background: #28a745; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        #applyAllButton:hover { background: #1e7e34; }
+        .timetable-box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); overflow-x: auto; margin-bottom: 25px; }
+        .timetable-title { font-size: 22px; font-weight: bold; margin-bottom: 20px; }
+        #timetableTable { width: 100%; border-collapse: collapse; min-width: 1050px; }
+        #timetableTable th, #timetableTable td { border: 1px solid #aaa; padding: 10px; text-align: center; vertical-align: middle; }
+        #timetableTable th { background: #1f4e78; color: white; }
+        .day-column { font-weight: bold; background: #eef3f8; }
+        .subject-cell { min-width: 100px; height: 65px; font-weight: bold; padding: 0 !important; }
+        .subject-code { font-size: 15px; font-weight: bold; }
+        .faculty-code { font-size: 12px; margin-top: 3px; color: #555; }
+        .lab-entry { font-size: 12px; font-weight: bold; line-height: 1.4; }
+        .empty-cell { color: #999; padding: 10px !important; }
+
+        /* Normal colored cell */
+        .cell-colored {
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Lab cell — HORIZONTAL split (upar/neeche) */
+        .cell-split {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            min-height: 65px;
+        }
+        .cell-half {
+            flex: 1;
+            padding: 6px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+        .cell-half:first-child {
+            border-bottom: 1px solid #aaa;   /* horizontal line */
+        }
+
+        .lunch-cell {
+            background: #fff3cd;
+            font-weight: bold;
+            color: #856404;
+            font-size: 18px;
+            vertical-align: middle;
+            text-align: center;
+            width: 60px;
+            letter-spacing: 3px;
+        }
+        #message { display: none; margin-top: 15px; padding: 12px; border-radius: 6px; background: #fff3cd; color: #856404; }
+        @media (max-width: 1000px) { .filters { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .filters { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+
+<div class="header">Timetable Management</div>
+
+<div class="container">
+
+    <!-- FILTER SECTION -->
+    <div class="filter-box">
+        <div class="filter-title">Create / View Timetable</div>
+        <div class="filters">
+            <div class="field">
+                <label for="department">Department</label>
+                <select id="department">
+                    <option value="">Select Department</option>
+                    <option th:each="department : ${departments}" th:value="${department.id}" th:text="${department.name}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="course">Course</label>
+                <select id="course">
+                    <option value="">Select Course</option>
+                    <option th:each="course : ${courses}" th:value="${course.id}" th:text="${course.name}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="branch">Branch</label>
+                <select id="branch"><option value="">Select Branch</option></select>
+            </div>
+            <div class="field">
+                <label for="semester">Semester</label>
+                <select id="semester"><option value="">Select Semester</option></select>
+            </div>
+            <div class="field">
+                <label for="section">Section</label>
+                <select id="section"><option value="">Select Section</option></select>
+            </div>
+        </div>
+        <div class="button-box">
+            <button type="button" id="showTimetable">Show Timetable</button>
+            <button type="button" id="applyAllButton">Apply All</button>
+        </div>
+        <div id="message"></div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div class="timetable-box">
+        <div class="timetable-title">Selected Timetable</div>
+        <table id="timetableTable">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>09:30-10:20</th>
+                    <th>10:20-11:10</th>
+                    <th>11:10-12:00</th>
+                    <th>12:00-12:50</th>
+                    <th>12:50-01:30</th>
+                    <th>01:30-02:20</th>
+                    <th>02:20-03:10</th>
+                    <th>03:10-04:00</th>
+                    <th>04:00-04:50</th>
+                </tr>
+            </thead>
+            <tbody id="timetableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- CLASS COUNSELLOR -->
+    <div class="timetable-box">
+        <div class="timetable-title">Class Counsellor</div>
+        <table id="counsellorTable" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #1f4e78; color: white;">
+                    <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">S.No.</th>
+                    <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Sub Code</th>
+                    <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Subject Name</th>
+                    <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Lectures/Labs</th>
+                    <th style="border: 1px solid #aaa; padding: 12px; text-align: center;">Faculty Name</th>
+                </tr>
+            </thead>
+            <tbody id="counsellorBody">
+                <tr><td colspan="5" style="border: 1px solid #aaa; padding: 15px; text-align: center;">Select Branch, Semester and Section</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const departmentSelect = document.getElementById("department");
+    const courseSelect = document.getElementById("course");
+    const branchSelect = document.getElementById("branch");
+    const semesterSelect = document.getElementById("semester");
+    const sectionSelect = document.getElementById("section");
+    const timetableBody = document.getElementById("timetableBody");
+    const message = document.getElementById("message");
+
+    // Department -> Course
+    departmentSelect.addEventListener("change", function() {
+        const departmentId = this.value;
+        courseSelect.innerHTML = '<option value="">Select Course</option>';
+        branchSelect.innerHTML = '<option value="">Select Branch</option>';
+        semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+        sectionSelect.innerHTML = '<option value="">Select Section</option>';
+        if (departmentId === "") return;
+        fetch("/api/courses/department/" + departmentId)
+            .then(response => response.json())
+            .then(courses => {
+                courses.forEach(course => {
+                    const option = document.createElement("option");
+                    option.value = course.id;
+                    option.textContent = course.name;
+                    courseSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error(error));
+    });
+
+    // Course -> Branch
+    courseSelect.addEventListener("change", function() {
+        const courseId = this.value;
+        branchSelect.innerHTML = '<option value="">Select Branch</option>';
+        semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+        sectionSelect.innerHTML = '<option value="">Select Section</option>';
+        if (courseId === "") return;
+        fetch("/api/branches/course/" + courseId)
+            .then(response => response.json())
+            .then(branches => {
+                branches.forEach(branch => {
+                    const option = document.createElement("option");
+                    option.value = branch.id;
+                    option.textContent = branch.name;
+                    branchSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error(error));
+    });
+
+    // Branch -> Semester + Section
+    branchSelect.addEventListener("change", function() {
+        const branchId = this.value;
+        semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+        sectionSelect.innerHTML = '<option value="">Select Section</option>';
+        if (branchId === "") return;
+        fetch("/api/academic-classes/branch/" + branchId)
+            .then(response => response.json())
+            .then(classes => {
+                const semesters = new Set();
+                const sections = new Set();
+                classes.forEach(academicClass => {
+                    semesters.add(academicClass.semester);
+                    sections.add(academicClass.section);
+                });
+                semesters.forEach(semester => {
+                    const option = document.createElement("option");
+                    option.value = semester;
+                    option.textContent = semester;
+                    semesterSelect.appendChild(option);
+                });
+                sections.forEach(section => {
+                    const option = document.createElement("option");
+                    option.value = section;
+                    option.textContent = section;
+                    sectionSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error(error));
+    });
+
+    // SHOW TIMETABLE
+    document.getElementById("showTimetable").addEventListener("click", function() {
+        const branchId = branchSelect.value;
+        const semester = semesterSelect.value;
+        const section = sectionSelect.value;
+        timetableBody.innerHTML = "";
+        message.style.display = "none";
+        if (branchId === "" || semester === "" || section === "") {
+            message.textContent = "Please select Branch, Semester and Section.";
+            message.style.display = "block";
+            return;
+        }
+        fetch("/api/timetable?branchId=" + branchId + "&semester=" + semester + "&section=" + section)
+            .then(response => response.json())
+            .then(entries => {
+                createTimetable(entries);
+                loadClassCounsellor();
+            })
+            .catch(error => {
+                console.error(error);
+                message.textContent = "Error loading timetable.";
+                message.style.display = "block";
+            });
+    });
+
+    // =====================================================
+    // CREATE TIMETABLE
+    // - Lunch cell: rowspan=6 (MON-SAT)
+    // - Consecutive slots with SAME subject+faculty → colspan
+    // - SUBJECT color applied to each cell
+    // - Lab cells: horizontal half-half split
+    // =====================================================
+    function createTimetable(entries) {
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const timeSlots = [
+            { id: 1, time: "09:30-10:20" },
+            { id: 3, time: "10:20-11:10" },
+            { id: 4, time: "11:10-12:00" },
+            { id: 2, time: "12:00-12:50" },
+            { id: 5, time: "01:30-02:20" },
+            { id: 6, time: "02:20-03:10" },
+            { id: 7, time: "03:10-04:00" },
+            { id: 8, time: "04:00-04:50" }
+        ];
+
+        const LUNCH_BEFORE_INDEX = 4;
+
+        // Group entries by (day, slot)
+        const grid = {};
+        days.forEach(d => grid[d] = {});
+        entries.forEach(entry => {
+            if (!entry.day || !entry.timeSlot) return;
+            const d = entry.day;
+            const s = entry.timeSlot.id;
+            if (!grid[d][s]) grid[d][s] = [];
+            grid[d][s].push(entry);
+        });
+
+        timetableBody.innerHTML = "";
+
+        days.forEach((day, dayIndex) => {
+            const row = document.createElement("tr");
+
+            const dayCell = document.createElement("td");
+            dayCell.className = "day-column";
+            dayCell.textContent = day;
+            row.appendChild(dayCell);
+
+            let i = 0;
+            while (i < timeSlots.length) {
+
+                if (dayIndex === 0 && i === LUNCH_BEFORE_INDEX) {
+                    const lunchCell = document.createElement("td");
+                    lunchCell.className = "lunch-cell";
+                    lunchCell.rowSpan = 6;
+                    lunchCell.textContent = "LUNCH";
+                    row.appendChild(lunchCell);
+                }
+
+                const slot = timeSlots[i];
+                const cellEntries = grid[day][slot.id] || [];
+
+                let span = 1;
+                if (cellEntries.length > 0) {
+                    for (let j = i + 1; j < timeSlots.length; j++) {
+                        const nextSlot = timeSlots[j];
+                        const nextEntries = grid[day][nextSlot.id] || [];
+                        if (sameEntries(cellEntries, nextEntries)) {
+                            span++;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                const cell = document.createElement("td");
+                cell.className = "subject-cell";
+
+                if (cellEntries.length > 0) {
+                    cell.innerHTML = buildCellContent(cellEntries);
+                    if (span > 1) {
+                        cell.colSpan = span;
+                    }
+                } else {
+                    cell.classList.add("empty-cell");
+                    cell.textContent = "-";
+                }
+
+                row.appendChild(cell);
+                i += span;
+            }
+
+            timetableBody.appendChild(row);
+        });
+    }
+
+    function sameEntries(a, b) {
+        if (!a || !b) return false;
+        if (a.length === 0 || b.length === 0) return false;
+        if (a.length !== b.length) return false;
+
+        const sigA = a.map(e => (e.subject ? e.subject.id : "x") + "-" + (e.faculty ? e.faculty.id : "x"))
+                      .sort().join("|");
+        const sigB = b.map(e => (e.subject ? e.subject.id : "x") + "-" + (e.faculty ? e.faculty.id : "x"))
+                      .sort().join("|");
+        return sigA === sigB;
+    }
+
+    // Build cell content HTML
+    // - Color comes from SUBJECT (not faculty)
+    // - Lab cell: horizontal split
+    function buildCellContent(cellEntries) {
+        const isLab = cellEntries.some(e => e.groupCode || e.group_code);
+
+        // LAB CELL — horizontal split
+        if (isLab && cellEntries.length > 1) {
+            let halvesHtml = "";
+            cellEntries.forEach((e) => {
+                const color = (e.subject && e.subject.color) ? e.subject.color : "#FFFFFF";
+                const facultyCode = e.faculty ? e.faculty.code : "";
+                const subjectCode = e.subject ? e.subject.code : "";
+                const group = e.groupCode || e.group_code || "";
+                const room = e.labRoom || e.lab_room || "";
+
+                let line = "";
+                if (facultyCode) line += "[" + facultyCode + "] ";
+                if (subjectCode) line += "[" + subjectCode + (group ? "-" + group : "") + "]";
+                if (room) line += "<br>[" + room + "]";
+
+                halvesHtml += '<div class="cell-half" style="background-color:' + color + ';">' + line + '</div>';
+            });
+            return '<div class="cell-split">' + halvesHtml + '</div>';
+        }
+
+        // SINGLE ENTRY — colored by subject
+        if (cellEntries.length === 1) {
+            const entry = cellEntries[0];
+            const color = (entry.subject && entry.subject.color) ? entry.subject.color : "#FFFFFF";
+            const subject = entry.subject ? entry.subject.code : "";
+            const faculty = entry.faculty ? entry.faculty.code : "";
+
+            let inner = '<div class="subject-code">' + subject + '</div>';
+            if (faculty) {
+                inner += '<div class="faculty-code">' + faculty + '</div>';
+            }
+
+            return '<div class="cell-colored" style="background-color:' + color + ';">' + inner + '</div>';
+        }
+
+        // MULTIPLE entries (fallback)
+        const combined = cellEntries.map(e =>
+            (e.subject ? e.subject.code : "") +
+            (e.faculty ? " (" + e.faculty.code + ")" : "")
+        ).join(" / ");
+
+        return '<div class="cell-colored" style="background-color:#FFFFFF;">' + combined + '</div>';
+    }
+
+    // CLASS COUNSELLOR - DATABASE SE DATA LOAD
+    function loadClassCounsellor() {
+        const branchId = document.getElementById("branch").value;
+        const semester = document.getElementById("semester").value;
+        const section = document.getElementById("section").value;
+        const counsellorBody = document.getElementById("counsellorBody");
+
+        counsellorBody.innerHTML = "";
+
+        if (branchId === "" || semester === "" || section === "") {
+            counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">Select Branch, Semester and Section</td></tr>';
+            return;
+        }
+
+        fetch("/api/academic-classes/branch/" + branchId)
+            .then(response => response.json())
+            .then(classes => {
+                const selectedClass = classes.find(
+                    c => String(c.semester) === String(semester) &&
+                         String(c.section) === String(section)
+                );
+
+                if (!selectedClass) {
+                    counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">Class not found</td></tr>';
+                    return;
+                }
+
+                window.selectedClassId = selectedClass.id;
+                return fetch("/api/class-counsellor/class/" + selectedClass.id);
+            })
+            .then(response => {
+                if (!response) return;
+                if (!response.ok) {
+                    throw new Error("Class Counsellor API error");
+                }
+                return response.json();
+            })
+            .then(counsellor => {
+                if (!counsellor || !counsellor.faculty) {
+                    counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">No Class Counsellor Assigned</td></tr>';
+                    return;
+                }
+
+                return fetch("/api/subject-class-mappings/class/" + window.selectedClassId);
+            })
+            .then(response => {
+                if (!response) return;
+                if (!response.ok) {
+                    throw new Error("Subject-Class Mapping API error");
+                }
+                return response.json();
+            })
+            .then(mappings => {
+                if (!mappings || mappings.length === 0) {
+                    counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;">No subjects found for this class</td></tr>';
+                    return;
+                }
+
+                mappings.forEach((mapping, index) => {
+                    const subject = mapping.subject;
+                    const faculty = mapping.faculty;
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td style="border:1px solid #aaa;padding:10px;text-align:center;">${index + 1}</td>
+                        <td style="border:1px solid #aaa;padding:10px;text-align:center;">${subject ? (subject.universityCode || subject.code) : ''}</td>
+                        <td style="border:1px solid #aaa;padding:10px;">${subject ? subject.name : ''}</td>
+                        <td style="border:1px solid #aaa;padding:10px;text-align:center;">${mapping.lectures || 0}</td>
+                        <td style="border:1px solid #aaa;padding:10px;">${faculty ? faculty.name + ' (' + faculty.code + ')' : ''}</td>
+                    `;
+                    counsellorBody.appendChild(row);
+                });
+
+                const totalRow = document.createElement("tr");
+                totalRow.style.fontWeight = "bold";
+                let totalLectures = 0;
+                mappings.forEach(mapping => {
+                    totalLectures += mapping.lectures || 0;
+                });
+                totalRow.innerHTML = `
+                    <td colspan="4" style="border:1px solid #aaa;padding:10px;text-align:right;">Total:</td>
+                    <td style="border:1px solid #aaa;padding:10px;">${totalLectures}</td>
+                `;
+                counsellorBody.appendChild(totalRow);
+            })
+            .catch(error => {
+                console.error("Error loading class counsellor:", error);
+                counsellorBody.innerHTML = '<tr><td colspan="5" style="padding:15px;text-align:center;color:red;">Error loading Class Counsellor</td></tr>';
+            });
+    }
+
+    // APPLY ALL
+    const applyAllButton = document.getElementById("applyAllButton");
+    applyAllButton.addEventListener("click", function() {
+        const branchId = document.getElementById("branch").value;
+        const semester = document.getElementById("semester").value;
+        const section = document.getElementById("section").value;
+        if (branchId === "" || semester === "" || section === "") {
+            alert("Please select Branch, Semester and Section first.");
+            return;
+        }
+        const confirmed = confirm("Apply this timetable to Faculty Interface?");
+        if (!confirmed) return;
+        fetch("/api/timetable/apply-all?branchId=" + encodeURIComponent(branchId) + "&semester=" + encodeURIComponent(semester) + "&section=" + encodeURIComponent(section), { method: "POST" })
+            .then(response => response.text())
+            .then(message => {
+                alert(message);
+                document.getElementById("showTimetable").click();
+            })
+            .catch(error => {
+                console.error("Apply All error:", error);
+                alert("Unable to apply timetable.");
+            });
+    });
+</script>
+
+</body>
+</html>

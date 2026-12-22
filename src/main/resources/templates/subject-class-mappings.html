@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subject Class Mappings</title>
+</head>
+
+<body>
+
+    <h1>Subject Class Mappings</h1>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>Class ID</th>
+                <th>Subject ID</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="mapping : ${mappings}">
+
+                <td th:text="${mapping.classId}"></td>
+
+                <td th:text="${mapping.subjectId}"></td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</body>
+
+</html>
